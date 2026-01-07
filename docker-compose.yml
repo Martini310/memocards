@@ -1,0 +1,10 @@
+# docker-compose.yml
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: memocards
+      POSTGRES_PASSWORD: memocards
+      POSTGRES_DB: memocards
+    ports:
+      - "5432:5432"

@@ -1,0 +1,118 @@
+{
+  "app": {
+    "name": "Memocards",
+    "tagline": "Learn smarter with spaced repetition"
+  },
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "browse": "Browse Decks",
+    "settings": "Settings",
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Create Account",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full Name",
+    "confirmPassword": "Confirm Password",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "loginError": "Invalid email or password",
+    "registerError": "Registration failed",
+    "loginSuccess": "Welcome back!",
+    "registerSuccess": "Account created successfully!"
+  },
+  "dashboard": {
+    "title": "My Decks",
+    "welcome": "Welcome back",
+    "dueToday": "Due today",
+    "totalCards": "Total cards",
+    "decksCount": "Decks",
+    "createDeck": "Create Deck",
+    "noDecks": "No decks yet",
+    "startLearning": "Start Learning"
+  },
+  "deck": {
+    "title": "Title",
+    "description": "Description",
+    "type": "Learning Type",
+    "sourceLanguage": "Source Language",
+    "targetLanguage": "Target Language",
+    "cards": "cards",
+    "edit": "Edit",
+    "delete": "Delete",
+    "addCard": "Add Card",
+    "study": "Study",
+    "createCard": "Create Card",
+    "types": {
+      "language": "Language",
+      "definition": "Definition",
+      "qa": "Q&A",
+      "concept": "Concept",
+      "quiz": "Quiz",
+      "custom": "Custom"
+    }
+  },
+  "card": {
+    "front": "Front",
+    "back": "Back",
+    "showAnswer": "Show Answer",
+    "edit": "Edit",
+    "delete": "Delete",
+    "created": "Card created"
+  },
+  "learning": {
+    "session": "Learning Session",
+    "cardsRemaining": "Cards remaining",
+    "showAnswer": "Show Answer",
+    "howWell": "How well did you know this?",
+    "grades": {
+      "again": "Again",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy"
+    },
+    "complete": "Session Complete!",
+    "cardsReviewed": "Cards reviewed",
+    "accuracy": "Accuracy",
+    "continueLearning": "Continue Learning",
+    "backToDeck": "Back to Deck"
+  },
+  "browse": {
+    "title": "Browse Decks",
+    "official": "Official Decks",
+    "community": "Community Decks",
+    "addToCollection": "Add to My Collection",
+    "noDecks": "No decks available"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Interface Language",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "account": "Account",
+    "plan": "Current Plan",
+    "upgrade": "Upgrade"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "success": "Success!",
+    "confirm": "Are you sure?"
+  }
+}
+

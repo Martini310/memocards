@@ -1,0 +1,201 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/components/providers/auth-provider';
+import { api, type Deck, type LearningStats } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
+import { Plus, BookOpen, Target, Layers } from 'lucide-react';
+import { CreateDeckDialog } from '@/components/decks/create-deck-dialog';
+import { DeckCard } from '@/components/decks/deck-card';
+
+export default function DashboardPage() {
+  const t = useTranslations();
+  const router = useRouter();
+  const { user } = useAuth();
+  const [decks, setDecks] = useState<Deck[]>([]);
+  const [stats, setStats] = useState<Record<number, LearningStats>>({});
+  const [loading, setLoading] = useState(true);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [totalDue, setTotalDue] = useState(0);
+
+  const loadData = useCallback(async () => {
+    try {
+      const [decksRes, dueRes] = await Promise.all([
+        api.getMyDecks(),
+        api.getAllStats(),
+      ]);
+
+      setDecks(decksRes.decks);
+      setTotalDue(dueRes.total_due || 0);
+
+      // Load stats for each deck
+      const deckStats: Record<number, LearningStats> = {};
+      for (const deck of decksRes.decks) {
+        try {
+          const statsRes = await api.getDeckStats(deck.id);
+          deckStats[deck.id] = statsRes;
+        } catch (e) {
+          // Stats may not exist yet
+        }
+      }
+      setStats(deckStats);
+    } catch (error) {
+      toast.error(t('common.error'));
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleCreateDeck = async (data: Partial<Deck>) => {
+    setCreating(true);
+    try {
+      const newDeck = await api.createDeck(data);
+      setDecks([newDeck, ...decks]);
+      setCreateDialogOpen(false);
+      toast.success('Deck created!');
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to create deck'
+      );
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleDeleteDeck = async (deckId: number) => {
+    if (!window.confirm(t('common.confirm'))) return;
+
+    try {
+      await api.deleteDeck(deckId);
+      setDecks(decks.filter((d) => d.id !== deckId));
+      toast.success('Deck deleted');
+    } catch (error) {
+      toast.error('Failed to delete deck');
+    }
+  };
+
+  const totalCards = decks.reduce((sum, d) => sum + d.card_count, 0);
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid gap-4 md:grid-cols-3 mb-8">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-24" />
+          ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-48" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold">
+            {t('dashboard.welcome')}, {user?.name?.split(' ')[0]}!
+          </h1>
+          <p className="text-muted-foreground">{t('dashboard.title')}</p>
+        </div>
+        <Button onClick={() => setCreateDialogOpen(true)}>
+          <Plus className="h-4 w-4 mr-2" />
+          {t('dashboard.createDeck')}
+        </Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-3 mb-8">
+        <Card>
+          <CardContent className="flex items-center gap-4 p-6">
+            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+              <Target className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{totalDue}</p>
+              <p className="text-sm text-muted-foreground">
+                {t('dashboard.dueToday')}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex items-center gap-4 p-6">
+            <div className="h-12 w-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
+              <BookOpen className="h-6 w-6 text-emerald-500" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{totalCards}</p>
+              <p className="text-sm text-muted-foreground">
+                {t('dashboard.totalCards')}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex items-center gap-4 p-6">
+            <div className="h-12 w-12 rounded-full bg-blue-500/10 flex items-center justify-center">
+              <Layers className="h-6 w-6 text-blue-500" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{decks.length}</p>
+              <p className="text-sm text-muted-foreground">
+                {t('dashboard.decksCount')}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Decks Grid */}
+      {decks.length === 0 ? (
+        <Card className="p-12 text-center">
+          <BookOpen className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+          <h3 className="text-lg font-medium mb-2">{t('dashboard.noDecks')}</h3>
+          <p className="text-muted-foreground mb-4">
+            Create your first deck to start learning
+          </p>
+          <Button onClick={() => setCreateDialogOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            {t('dashboard.createDeck')}
+          </Button>
+        </Card>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {decks.map((deck) => (
+            <DeckCard
+              key={deck.id}
+              deck={deck}
+              stats={stats[deck.id]}
+              onDelete={handleDeleteDeck}
+              onStudy={(id) => router.push(`/learn/${id}`)}
+            />
+          ))}
+        </div>
+      )}
+
+      <CreateDeckDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        onSubmit={handleCreateDeck}
+        loading={creating}
+      />
+    </div>
+  );
+}
+

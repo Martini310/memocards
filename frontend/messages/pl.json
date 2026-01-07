@@ -1,0 +1,118 @@
+{
+  "app": {
+    "name": "Memocards",
+    "tagline": "Ucz się mądrzej z powtórkami rozłożonymi w czasie"
+  },
+  "nav": {
+    "home": "Strona główna",
+    "dashboard": "Panel",
+    "browse": "Przeglądaj talie",
+    "settings": "Ustawienia",
+    "login": "Zaloguj",
+    "register": "Zarejestruj",
+    "logout": "Wyloguj"
+  },
+  "auth": {
+    "login": "Zaloguj się",
+    "register": "Utwórz konto",
+    "email": "Email",
+    "password": "Hasło",
+    "name": "Imię i nazwisko",
+    "confirmPassword": "Potwierdź hasło",
+    "forgotPassword": "Zapomniałeś hasła?",
+    "noAccount": "Nie masz konta?",
+    "hasAccount": "Masz już konto?",
+    "loginError": "Nieprawidłowy email lub hasło",
+    "registerError": "Rejestracja nie powiodła się",
+    "loginSuccess": "Witaj ponownie!",
+    "registerSuccess": "Konto utworzone pomyślnie!"
+  },
+  "dashboard": {
+    "title": "Moje talie",
+    "welcome": "Witaj ponownie",
+    "dueToday": "Do powtórki dziś",
+    "totalCards": "Wszystkie karty",
+    "decksCount": "Talie",
+    "createDeck": "Utwórz talię",
+    "noDecks": "Brak talii",
+    "startLearning": "Zacznij naukę"
+  },
+  "deck": {
+    "title": "Tytuł",
+    "description": "Opis",
+    "type": "Typ nauki",
+    "sourceLanguage": "Język źródłowy",
+    "targetLanguage": "Język docelowy",
+    "cards": "kart",
+    "edit": "Edytuj",
+    "delete": "Usuń",
+    "addCard": "Dodaj kartę",
+    "study": "Ucz się",
+    "createCard": "Utwórz kartę",
+    "types": {
+      "language": "Język",
+      "definition": "Definicja",
+      "qa": "Pytanie i odpowiedź",
+      "concept": "Koncepcja",
+      "quiz": "Quiz",
+      "custom": "Własny"
+    }
+  },
+  "card": {
+    "front": "Przód",
+    "back": "Tył",
+    "showAnswer": "Pokaż odpowiedź",
+    "edit": "Edytuj",
+    "delete": "Usuń",
+    "created": "Karta utworzona"
+  },
+  "learning": {
+    "session": "Sesja nauki",
+    "cardsRemaining": "Pozostałe karty",
+    "showAnswer": "Pokaż odpowiedź",
+    "howWell": "Jak dobrze to znałeś?",
+    "grades": {
+      "again": "Powtórz",
+      "hard": "Trudne",
+      "good": "Dobrze",
+      "easy": "Łatwe"
+    },
+    "complete": "Sesja zakończona!",
+    "cardsReviewed": "Przeglądnięte karty",
+    "accuracy": "Dokładność",
+    "continueLearning": "Kontynuuj naukę",
+    "backToDeck": "Back to Deck"
+  },
+  "browse": {
+    "title": "Przeglądaj talie",
+    "official": "Oficjalne talie",
+    "community": "Talie społeczności",
+    "addToCollection": "Dodaj do mojej kolekcji",
+    "noDecks": "Brak dostępnych talii"
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "language": "Język interfejsu",
+    "theme": "Motyw",
+    "themes": {
+      "light": "Jasny",
+      "dark": "Ciemny",
+      "system": "Systemowy"
+    },
+    "account": "Konto",
+    "plan": "Aktualny plan",
+    "upgrade": "Ulepsz"
+  },
+  "common": {
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "delete": "Usuń",
+    "edit": "Edytuj",
+    "create": "Utwórz",
+    "loading": "Ładowanie...",
+    "error": "Coś poszło nie tak",
+    "success": "Sukces!",
+    "confirm": "Czy na pewno?"
+  }
+}
+

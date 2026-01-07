@@ -1,0 +1,398 @@
+/**
+ * Centralized API client for FastAPI backend
+ * Handles authentication, error handling, and typed responses
+ */
+
+const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000';
+const API_BASE = `${API_URL}/api/v1`;
+
+import tokenStore from './token';
+
+// Types
+export interface User {
+  id: number;
+  email: string;
+  name: string;
+  language_preference: string;
+  is_premium?: boolean;
+  created_at: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+  // Backend may return a refresh token for rotation
+  refresh_token?: string;
+}
+
+export interface Deck {
+  id: string | number;
+  title: string;
+  description?: string;
+  type: string;
+  source_language?: string;
+  target_language?: string;
+  card_count: number;
+  is_official: boolean;
+  is_public: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Flashcard {
+  id: string | number;
+  deck_id: string | number;
+  front: string;
+  back: string;
+  front_image_url?: string;
+  back_image_url?: string;
+  front_audio_url?: string;
+  back_audio_url?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LearningSession {
+  new_cards: Flashcard[];
+  review_cards: Flashcard[];
+}
+
+export interface LearningStats {
+  total_due?: number;
+  deck_id?: string | number;
+  new_cards_count?: number;
+  review_cards_count?: number;
+  mastered_cards_count?: number;
+  // Optional fields returned by various endpoints
+  cards_studied?: number;
+  total_cards?: number;
+  due_today?: number;
+  due_count?: number;
+}
+
+export interface ReviewRequest {
+  card_id: string | number;
+  grade: number;
+  response_time_ms: number;
+}
+
+class ApiClient {
+  private baseURL: string;
+
+  constructor(baseURL: string) {
+    this.baseURL = baseURL;
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    // Normalize headers into a Headers instance so we can call .set()
+    const headers = new Headers(options.headers as HeadersInit | undefined);
+    if (!headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+
+    // Attach access token if present
+    const token = typeof window !== 'undefined' ? tokenStore.getAccessToken() : null;
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    const doFetch = async () =>
+      fetch(`${this.baseURL}${endpoint}`, {
+        ...options,
+        headers,
+      });
+
+    let response = await doFetch();
+
+    // Try to refresh once on 401
+    if (response.status === 401) {
+      const refreshToken = typeof window !== 'undefined' ? tokenStore.getRefreshToken() : null;
+      if (refreshToken) {
+        try {
+          const refreshed = await this.refresh(refreshToken);
+          // update tokens in tokenStore
+          tokenStore.setAccessToken(refreshed.access_token);
+          tokenStore.setRefreshToken(refreshed.refresh_token || null);
+
+          // retry original request with new token
+          headers.set('Authorization', `Bearer ${refreshed.access_token}`);
+          response = await doFetch();
+        } catch (e) {
+          // fall through to unauthorized handling
+        }
+      }
+    }
+
+    // Unauthorized after refresh attempt
+    if (response.status === 401) {
+      const errBody = await response.json().catch(() => ({}));
+      const msg = errBody?.detail || 'Unauthorized';
+      const err: any = new Error(msg);
+      err.status = 401;
+      throw err;
+    }
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: 'Request failed' }));
+      const err: any = new Error(error.detail || `HTTP error! status: ${response.status}`);
+      err.status = response.status;
+      throw err;
+    }
+
+    return response.json();
+  }
+
+  // Auth endpoints
+  async register(data: {
+    email: string;
+    password: string;
+    name: string;
+    language_preference?: string;
+  }): Promise<AuthResponse> {
+    return this.request<AuthResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async login(data: { email: string; password: string }): Promise<AuthResponse> {
+    return this.request<AuthResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  // Refresh access token using a refresh token
+  async refresh(refreshToken: string): Promise<{ access_token: string; refresh_token?: string; user: User }> {
+    // Use raw fetch to avoid recursion via request()
+    const res = await fetch(`${this.baseURL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Refresh failed' }));
+      const e: any = new Error(err.detail || 'Refresh failed');
+      e.status = res.status;
+      throw e;
+    }
+
+    return res.json();
+  }
+
+  async logout(refreshToken: string): Promise<boolean> {
+    try {
+      await this.request('/auth/logout', {
+        method: 'POST',
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async getMe(): Promise<User> {
+    return this.request<User>('/auth/me');
+  }
+
+  async updateMe(data: Partial<User>): Promise<User> {
+    return this.request<User>('/auth/me', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  // Deck endpoints
+  async getMyDecks(limit = 100, skip = 0): Promise<{ decks: Deck[] }> {
+    return this.request<{ decks: Deck[] }>(
+      `/decks?limit=${limit}&skip=${skip}`
+    );
+  }
+
+  async getDeck(id: string | number): Promise<Deck> {
+    return this.request<Deck>(`/decks/${id}`);
+  }
+
+  async createDeck(data: Partial<Deck>): Promise<Deck> {
+    return this.request<Deck>('/decks', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateDeck(id: string | number, data: Partial<Deck>): Promise<Deck> {
+    return this.request<Deck>(`/decks/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteDeck(id: string | number): Promise<void> {
+    return this.request<void>(`/decks/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getOfficialDecks(): Promise<{ decks: Deck[] }> {
+    return this.request<{ decks: Deck[] }>('/decks/official');
+  }
+
+  async getPublicDecks(limit = 100, skip = 0): Promise<{ decks: Deck[] }> {
+    return this.request<{ decks: Deck[] }>(
+      `/decks/public?limit=${limit}&skip=${skip}`
+    );
+  }
+
+  async copyDeck(id: string | number): Promise<Deck> {
+    return this.request<Deck>(`/decks/${id}/copy`, {
+      method: 'POST',
+    });
+  }
+
+  // Card endpoints
+  async getDeckCards(deckId: string | number): Promise<{ cards: Flashcard[] }> {
+    // Normalize backend fields (some APIs return front_content/back_content)
+    const raw = await this.request<any>(`/cards/deck/${deckId}`);
+    const cardsRaw = raw?.cards || [];
+    const cards: Flashcard[] = cardsRaw.map((c: any) => ({
+      id: c.id,
+      deck_id: c.deck_id,
+      front: c.front ?? c.front_content ?? c.front_text ?? '',
+      back: c.back ?? c.back_content ?? c.back_text ?? '',
+      front_image_url: c.front_image_url ?? c.image_path ?? undefined,
+      back_image_url: c.back_image_url ?? c.image_path ?? undefined,
+      front_audio_url: c.front_audio_url ?? c.audio_path ?? undefined,
+      back_audio_url: c.back_audio_url ?? c.audio_path ?? undefined,
+      created_at: c.created_at,
+      updated_at: c.updated_at,
+    }));
+
+    return { cards };
+  }
+
+  async getCard(id: string | number): Promise<Flashcard> {
+    return this.request<Flashcard>(`/cards/${id}`);
+  }
+
+  async createCard(deckId: string | number, data: Partial<Flashcard> & Record<string, any>): Promise<Flashcard> {
+    // Normalize front/back -> front_content/back_content to satisfy backend validation
+    const payload = {
+      ...data,
+      front_content: (data as any).front ?? (data as any).front_content,
+      back_content: (data as any).back ?? (data as any).back_content,
+    };
+
+    return this.request<Flashcard>(`/cards/deck/${deckId}`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async createCardsBulk(
+    deckId: string | number,
+    cards: Partial<Flashcard>[]
+  ): Promise<{ cards: Flashcard[] }> {
+    const payloadCards = cards.map((c: any) => ({
+      ...c,
+      front_content: c.front ?? c.front_content,
+      back_content: c.back ?? c.back_content,
+    }));
+
+    return this.request<{ cards: Flashcard[] }>(`/cards/deck/${deckId}/bulk`, {
+      method: 'POST',
+      body: JSON.stringify({ cards: payloadCards }),
+    });
+  }
+
+  async updateCard(id: string | number, data: Partial<Flashcard>): Promise<Flashcard> {
+    return this.request<Flashcard>(`/cards/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteCard(id: string | number): Promise<void> {
+    return this.request<void>(`/cards/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Learning endpoints
+  async getSession(
+    deckId: string | number,
+    newCardsLimit = 10
+  ): Promise<LearningSession> {
+    const raw = await this.request<any>(
+      `/learning/session/${deckId}?new_cards_limit=${newCardsLimit}`
+    );
+
+    const mapCard = (c: any) => ({
+      id: c.id,
+      deck_id: c.deck_id,
+      front: c.front ?? c.front_content ?? c.front_text ?? '',
+      back: c.back ?? c.back_content ?? c.back_text ?? '',
+      front_image_url: c.front_image_url ?? c.image_path ?? undefined,
+      back_image_url: c.back_image_url ?? c.image_path ?? undefined,
+      front_audio_url: c.front_audio_url ?? c.audio_path ?? undefined,
+      back_audio_url: c.back_audio_url ?? c.audio_path ?? undefined,
+      created_at: c.created_at,
+      updated_at: c.updated_at,
+    });
+
+    return {
+      new_cards: (raw.new_cards || []).map(mapCard),
+      review_cards: (raw.review_cards || []).map(mapCard),
+    } as LearningSession;
+  }
+
+  async reviewCard(data: ReviewRequest): Promise<void> {
+    return this.request<void>('/learning/review', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getDueCount(deckId?: string | number): Promise<LearningStats> {
+    const params = deckId ? `?deck_id=${deckId}` : '';
+    return this.request<LearningStats>(`/learning/due-count${params}`);
+  }
+
+  async getDeckStats(deckId: string | number): Promise<LearningStats> {
+    return this.request<LearningStats>(`/learning/stats/${deckId}`);
+  }
+
+  async getAllStats(): Promise<LearningStats> {
+    return this.request<LearningStats>('/learning/stats');
+  }
+
+  // TTS endpoints
+  async generateTTS(
+    text: string,
+    language = 'en'
+  ): Promise<{ audio_url: string }> {
+    return this.request<{ audio_url: string }>('/tts/generate', {
+      method: 'POST',
+      body: JSON.stringify({ text, language }),
+    });
+  }
+
+  async generateTTSForCard(
+    cardId: string | number,
+    side: 'front' | 'back',
+    language = 'en'
+  ): Promise<{ audio_url: string }> {
+    return this.request<{ audio_url: string }>('/tts/card', {
+      method: 'POST',
+      body: JSON.stringify({ card_id: cardId, side, language }),
+    });
+  }
+}
+
+export const api = new ApiClient(API_BASE);
+
