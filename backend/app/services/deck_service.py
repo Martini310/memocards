@@ -41,6 +41,20 @@ class DeckService:
         
         return await self.deck_repo.create(deck)
     
+    async def create_official_deck(self, data: DeckCreate) -> Deck:
+        """Create an official deck (admin-only)"""
+        deck = Deck(
+            owner_id=None,
+            title=data.title,
+            description=data.description,
+            deck_type=data.deck_type,
+            source_language=data.source_language,
+            target_language=data.target_language,
+            is_official=True,
+            is_public=False,
+        )
+        return await self.deck_repo.create(deck)
+    
     async def get_deck(
         self, deck_id: str, user_id: Optional[str] = None
     ) -> Deck:

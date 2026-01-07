@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import HTTPException, status
 
 from ....schemas.deck import DeckCreate, DeckUpdate, DeckResponse, DeckListResponse
 from ....services.deck_service import DeckService
@@ -69,6 +70,32 @@ async def get_my_decks(
             for d in decks
         ],
         total=total,
+    )
+
+@router.post("/official", response_model=DeckResponse, status_code=201)
+async def create_official_deck(
+    data: DeckCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new official deck (admin only)"""
+    if getattr(current_user, "role", None) != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
+    deck_service = DeckService(db)
+    deck = await deck_service.create_official_deck(data)
+    return DeckResponse(
+        id=deck.id,
+        owner_id=deck.owner_id,
+        title=deck.title,
+        description=deck.description,
+        deck_type=deck.deck_type,
+        source_language=deck.source_language,
+        target_language=deck.target_language,
+        is_official=deck.is_official,
+        is_public=deck.is_public,
+        card_count=deck.card_count,
+        created_at=deck.created_at,
+        updated_at=deck.updated_at,
     )
 
 
