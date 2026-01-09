@@ -21,6 +21,7 @@ if ROOT_DIR not in sys.path:
 
 from app.db.base import Base
 from app.db.dependencies import get_db as original_get_db
+from app.db import session as db_session
 from app.core.config import settings
 from app.main import app
 
@@ -50,11 +51,11 @@ def async_engine():
             await conn.run_sync(Base.metadata.create_all)
 
     # Run initialization synchronously for test collection
-    asyncio.get_event_loop().run_until_complete(_init())
+    asyncio.run(_init())
 
     yield engine
 
-    asyncio.get_event_loop().run_until_complete(engine.dispose())
+    asyncio.run(engine.dispose())
 
 
 @pytest.fixture
@@ -75,7 +76,9 @@ def client(async_engine):
                 await session.rollback()
                 raise
 
+    # Ensure every endpoint uses the sqlite test DB instead of the default Postgres engine
     app.dependency_overrides[original_get_db] = _get_test_db
+    app.dependency_overrides[db_session.get_db] = _get_test_db
 
     from fastapi.testclient import TestClient
 
