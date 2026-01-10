@@ -240,17 +240,16 @@ Full interactive documentation available at `/docs` when server is running.
 pytest
 
 # Run specific test file
-pytest tests/test_auth.py
+pytest ../tests/test_auth.py
 
-# Run with coverage
-pytest --cov=app --cov-report=html
 ```
-
 Tests are located in the `/tests` directory at the project root and cover:
 - Authentication (registration, login, refresh tokens)
 - Deck creation, retrieval, and access control
 - Learning sessions and SM-2 algorithm
 - User management
+
+Note: Tests should be run from the `backend` directory. To add coverage reporting, install `pytest-cov`: `pip install pytest-cov`, then use `pytest --cov=app --cov-report=html`
 
 ### Database Schema
 
