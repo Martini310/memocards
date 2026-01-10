@@ -374,22 +374,30 @@ class ApiClient {
   // TTS endpoints
   async generateTTS(
     text: string,
-    language = 'en'
-  ): Promise<{ audio_url: string }> {
-    return this.request<{ audio_url: string }>('/tts/generate', {
+    language?: string, // Optional - backend will auto-detect if not provided
+    deckLanguage?: string // Optional deck language hint
+  ): Promise<{ audio_url?: string; audio_path?: string; use_browser_tts: boolean; detected_language?: string }> {
+    const body: any = { text };
+    if (language) body.language = language;
+    if (deckLanguage) body.deck_language = deckLanguage;
+
+    return this.request<{ audio_url?: string; audio_path?: string; use_browser_tts: boolean; detected_language?: string }>('/tts/generate', {
       method: 'POST',
-      body: JSON.stringify({ text, language }),
+      body: JSON.stringify(body),
     });
   }
 
   async generateTTSForCard(
     cardId: string | number,
     side: 'front' | 'back',
-    language = 'en'
-  ): Promise<{ audio_url: string }> {
-    return this.request<{ audio_url: string }>('/tts/card', {
+    language?: string // Optional - backend will auto-detect based on deck and content
+  ): Promise<{ audio_url?: string; audio_path?: string; use_browser_tts: boolean; detected_language?: string }> {
+    const body: any = { card_id: cardId, side };
+    if (language) body.language = language;
+
+    return this.request<{ audio_url?: string; audio_path?: string; use_browser_tts: boolean; detected_language?: string }>('/tts/card', {
       method: 'POST',
-      body: JSON.stringify({ card_id: cardId, side, language }),
+      body: JSON.stringify(body),
     });
   }
 }

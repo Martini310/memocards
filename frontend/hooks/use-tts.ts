@@ -8,11 +8,14 @@ import { api } from '@/lib/api';
  * Falls back to browser TTS if backend audio is unavailable
  */
 export function useTTS() {
-  const speak = useCallback(async (text: string, language = 'en') => {
+  const speak = useCallback(async (text: string, language?: string) => {
     // Try to use browser TTS first (faster, no network)
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = language;
+      // Use provided language or let browser auto-detect
+      if (language) {
+        utterance.lang = language;
+      }
       utterance.rate = 0.9;
       utterance.pitch = 1;
       window.speechSynthesis.speak(utterance);
@@ -22,8 +25,14 @@ export function useTTS() {
     // Fallback: try to get audio from backend
     try {
       const response = await api.generateTTS(text, language);
-      if (response.audio_url) {
-        const audio = new Audio(response.audio_url);
+      // Backend returns audio_path, which needs to be converted to full URL
+      const audioPath = response.audio_path || response.audio_url;
+      if (audioPath && !response.use_browser_tts) {
+        // Construct full URL for audio file
+        const audioUrl = audioPath.startsWith('http')
+          ? audioPath
+          : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'}/uploads/${audioPath}`;
+        const audio = new Audio(audioUrl);
         audio.play().catch(() => {
           // If audio fails, silently fail
         });

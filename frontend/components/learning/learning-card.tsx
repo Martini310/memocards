@@ -21,7 +21,8 @@ interface LearningCardProps {
   onReview: (cardId: string | number, grade: number, responseTimeMs: number) => void;
   cardIndex: number;
   totalCards: number;
-  language?: string;
+  sourceLanguage?: string; // Language for front of card
+  targetLanguage?: string; // Language for back of card
 }
 
 export function LearningCard({
@@ -29,7 +30,8 @@ export function LearningCard({
   onReview,
   cardIndex,
   totalCards,
-  language = 'en',
+  sourceLanguage,
+  targetLanguage,
 }: LearningCardProps) {
   const t = useTranslations();
   const { speak, stop } = useTTS();
@@ -55,11 +57,18 @@ export function LearningCard({
     [card.id, onReview, startTime]
   );
 
-  const handleSpeak = useCallback(
+  const handleSpeakFront = useCallback(
     (text: string) => {
-      speak(text, language);
+      speak(text, sourceLanguage);
     },
-    [speak, language]
+    [speak, sourceLanguage]
+  );
+
+  const handleSpeakBack = useCallback(
+    (text: string) => {
+      speak(text, targetLanguage);
+    },
+    [speak, targetLanguage]
   );
 
   // Keyboard shortcuts
@@ -107,7 +116,7 @@ export function LearningCard({
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={() => handleSpeak(card.front)}
+                onClick={() => handleSpeakFront(card.front)}
                 className="shrink-0"
               >
                 <Volume2 className="h-5 w-5" />
@@ -130,7 +139,7 @@ export function LearningCard({
                 <Button
                   size="icon"
                   variant="ghost"
-                  onClick={() => handleSpeak(card.back)}
+                  onClick={() => handleSpeakBack(card.back)}
                   className="shrink-0"
                 >
                   <Volume2 className="h-5 w-5" />

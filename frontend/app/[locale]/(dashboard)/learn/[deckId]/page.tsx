@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { api, type Flashcard, type LearningSession } from '@/lib/api';
+import { api, type Flashcard, type LearningSession, type Deck } from '@/lib/api';
 import { LearningCard } from '@/components/learning/learning-card';
 import { SessionComplete } from '@/components/learning/session-complete';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,6 +34,7 @@ export default function LearnPage() {
   });
   const [startTime] = useState(Date.now());
   const [deckTitle, setDeckTitle] = useState('');
+  const [deck, setDeck] = useState<Deck | null>(null);
 
   useEffect(() => {
     const loadSession = async () => {
@@ -45,6 +46,7 @@ export default function LearnPage() {
         ]);
 
         setDeckTitle(deckData.title);
+        setDeck(deckData);
         setSession(sessionData);
         const cards = [...sessionData.new_cards, ...sessionData.review_cards];
         setAllCards(cards);
@@ -153,7 +155,8 @@ export default function LearnPage() {
         onReview={handleReview}
         cardIndex={currentIndex}
         totalCards={allCards.length}
-        language="en"
+        sourceLanguage={deck?.source_language}
+        targetLanguage={deck?.target_language}
       />
     </div>
   );
