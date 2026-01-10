@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { LanguageSwitcher } from '@/components/language-switcher';
 
 export default function RegisterPage() {
   const t = useTranslations();
@@ -46,10 +47,15 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">{t('auth.register')}</CardTitle>
-          <CardDescription>
-            Create an account to start learning with spaced repetition
-          </CardDescription>
+          <div className="flex justify-between items-start">
+            <div className="flex-1">
+              <CardTitle className="text-2xl font-bold">{t('auth.register')}</CardTitle>
+              <CardDescription className="mt-1">
+                {t('auth.registerDescription')}
+              </CardDescription>
+            </div>
+            <LanguageSwitcher />
+          </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -58,7 +64,7 @@ export default function RegisterPage() {
               <Input
                 id="name"
                 type="text"
-                placeholder="John Doe"
+                placeholder={t('auth.namePlaceholder')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
@@ -70,7 +76,7 @@ export default function RegisterPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder={t('auth.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required

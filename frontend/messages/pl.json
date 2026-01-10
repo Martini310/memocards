@@ -16,8 +16,10 @@
     "login": "Zaloguj się",
     "register": "Utwórz konto",
     "email": "Email",
+    "emailPlaceholder": "you@example.com",
     "password": "Hasło",
     "name": "Imię i nazwisko",
+    "namePlaceholder": "Jan Kowalski",
     "confirmPassword": "Potwierdź hasło",
     "forgotPassword": "Zapomniałeś hasła?",
     "noAccount": "Nie masz konta?",
@@ -25,7 +27,9 @@
     "loginError": "Nieprawidłowy email lub hasło",
     "registerError": "Rejestracja nie powiodła się",
     "loginSuccess": "Witaj ponownie!",
-    "registerSuccess": "Konto utworzone pomyślnie!"
+    "registerSuccess": "Konto utworzone pomyślnie!",
+    "loginDescription": "Wprowadź swój email i hasło, aby się zalogować",
+    "registerDescription": "Utwórz konto, aby zacząć naukę z powtórkami rozłożonymi w czasie"
   },
   "dashboard": {
     "title": "Moje talie",
@@ -101,7 +105,10 @@
     },
     "account": "Konto",
     "plan": "Aktualny plan",
-    "upgrade": "Ulepsz"
+    "upgrade": "Ulepsz",
+    "accountDescription": "Zarządzaj ustawieniami konta",
+    "preferences": "Preferencje",
+    "customizeExperience": "Dostosuj swoje preferencje"
   },
   "common": {
     "save": "Zapisz",

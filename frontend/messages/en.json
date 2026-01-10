@@ -16,8 +16,10 @@
     "login": "Login",
     "register": "Create Account",
     "email": "Email",
+    "emailPlaceholder": "you@example.com",
     "password": "Password",
     "name": "Full Name",
+    "namePlaceholder": "John Doe",
     "confirmPassword": "Confirm Password",
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account?",
@@ -25,7 +27,9 @@
     "loginError": "Invalid email or password",
     "registerError": "Registration failed",
     "loginSuccess": "Welcome back!",
-    "registerSuccess": "Account created successfully!"
+    "registerSuccess": "Account created successfully!",
+    "loginDescription": "Enter your email and password to access your account",
+    "registerDescription": "Create an account to start learning with spaced repetition"
   },
   "dashboard": {
     "title": "My Decks",
@@ -101,7 +105,10 @@
     },
     "account": "Account",
     "plan": "Current Plan",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "accountDescription": "Manage your account settings",
+    "preferences": "Preferences",
+    "customizeExperience": "Customize your experience"
   },
   "common": {
     "save": "Save",

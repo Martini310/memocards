@@ -163,7 +163,7 @@ export function LearningCard({
             <p className="text-center text-sm text-muted-foreground">
               {t('learning.howWell')}
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-4 sm:grid-cols-4 gap-2">
               {GRADE_BUTTONS.map((btn) => (
                 <Button
                   key={btn.grade}

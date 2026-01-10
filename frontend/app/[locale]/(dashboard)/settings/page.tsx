@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Crown } from 'lucide-react';
+import { setCookie } from '@/lib/cookies';
 
 export default function SettingsPage() {
   const t = useTranslations();
@@ -31,6 +32,9 @@ export default function SettingsPage() {
   }, []);
 
   const handleLanguageChange = (locale: string) => {
+    // Store locale preference in cookie
+    setCookie('NEXT_LOCALE', locale, 365); // Store for 1 year
+
     // Extract current path without locale
     const pathWithoutLocale = pathname?.replace(/^\/[^/]+/, '') || '/dashboard';
     router.push(`/${locale}${pathWithoutLocale}`);
@@ -47,7 +51,7 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>{t('settings.account')}</CardTitle>
-            <CardDescription>Manage your account settings</CardDescription>
+            <CardDescription>{t('settings.accountDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -82,8 +86,8 @@ export default function SettingsPage() {
         {/* Preferences Section */}
         <Card>
           <CardHeader>
-            <CardTitle>Preferences</CardTitle>
-            <CardDescription>Customize your experience</CardDescription>
+            <CardTitle>{t('settings.preferences')}</CardTitle>
+            <CardDescription>{t('settings.customizeExperience')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Language */}
