@@ -210,20 +210,64 @@ class ApiClient {
 
   // Deck endpoints
   async getMyDecks(limit = 100, skip = 0): Promise<{ decks: Deck[] }> {
-    return this.request<{ decks: Deck[] }>(
-      `/decks?limit=${limit}&skip=${skip}`
-    );
+    const raw = await this.request<any>(`/decks?limit=${limit}&skip=${skip}`);
+    const decksRaw = raw?.decks || [];
+    const decks: Deck[] = decksRaw.map((d: any) => ({
+      id: d.id,
+      title: d.title,
+      description: d.description,
+      type: d.deck_type || d.type || 'custom',
+      source_language: d.source_language,
+      target_language: d.target_language,
+      card_count: d.card_count,
+      is_official: d.is_official || false,
+      is_public: d.is_public || false,
+      created_at: d.created_at,
+      updated_at: d.updated_at,
+    }));
+    return { decks };
   }
 
   async getDeck(id: string | number): Promise<Deck> {
-    return this.request<Deck>(`/decks/${id}`);
+    const raw = await this.request<any>(`/decks/${id}`);
+    return {
+      id: raw.id,
+      title: raw.title,
+      description: raw.description,
+      type: raw.deck_type || raw.type || 'custom',
+      source_language: raw.source_language,
+      target_language: raw.target_language,
+      card_count: raw.card_count,
+      is_official: raw.is_official || false,
+      is_public: raw.is_public || false,
+      created_at: raw.created_at,
+      updated_at: raw.updated_at,
+    };
   }
 
   async createDeck(data: Partial<Deck>): Promise<Deck> {
-    return this.request<Deck>('/decks', {
+    const payload: any = {
+      ...data,
+      deck_type: (data as any).type || (data as any).deck_type || 'custom',
+    };
+    delete payload.type;
+    const raw = await this.request<any>('/decks', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
+    return {
+      id: raw.id,
+      title: raw.title,
+      description: raw.description,
+      type: raw.deck_type || raw.type || 'custom',
+      source_language: raw.source_language,
+      target_language: raw.target_language,
+      card_count: raw.card_count,
+      is_official: raw.is_official || false,
+      is_public: raw.is_public || false,
+      created_at: raw.created_at,
+      updated_at: raw.updated_at,
+    };
   }
 
   async updateDeck(id: string | number, data: Partial<Deck>): Promise<Deck> {
@@ -239,20 +283,59 @@ class ApiClient {
     });
   }
 
-  async getOfficialDecks(): Promise<{ decks: Deck[] }> {
-    return this.request<{ decks: Deck[] }>('/decks/official');
+  async getOfficialDecks(): Promise<Deck[]> {
+    const raw = await this.request<any[]>('/decks/official');
+    return raw.map((d: any) => ({
+      id: d.id,
+      title: d.title,
+      description: d.description,
+      type: d.deck_type || d.type || 'custom',
+      source_language: d.source_language,
+      target_language: d.target_language,
+      card_count: d.card_count,
+      is_official: d.is_official || false,
+      is_public: d.is_public || false,
+      created_at: d.created_at,
+      updated_at: d.updated_at,
+    }));
   }
 
-  async getPublicDecks(limit = 100, skip = 0): Promise<{ decks: Deck[] }> {
-    return this.request<{ decks: Deck[] }>(
+  async getPublicDecks(limit = 100, skip = 0): Promise<Deck[]> {
+    const raw = await this.request<any[]>(
       `/decks/public?limit=${limit}&skip=${skip}`
     );
+    return raw.map((d: any) => ({
+      id: d.id,
+      title: d.title,
+      description: d.description,
+      type: d.deck_type || d.type || 'custom',
+      source_language: d.source_language,
+      target_language: d.target_language,
+      card_count: d.card_count,
+      is_official: d.is_official || false,
+      is_public: d.is_public || false,
+      created_at: d.created_at,
+      updated_at: d.updated_at,
+    }));
   }
 
   async copyDeck(id: string | number): Promise<Deck> {
-    return this.request<Deck>(`/decks/${id}/copy`, {
+    const raw = await this.request<any>(`/decks/${id}/copy`, {
       method: 'POST',
     });
+    return {
+      id: raw.id,
+      title: raw.title,
+      description: raw.description,
+      type: raw.deck_type || raw.type || 'custom',
+      source_language: raw.source_language,
+      target_language: raw.target_language,
+      card_count: raw.card_count,
+      is_official: raw.is_official || false,
+      is_public: raw.is_public || false,
+      created_at: raw.created_at,
+      updated_at: raw.updated_at,
+    };
   }
 
   // Card endpoints

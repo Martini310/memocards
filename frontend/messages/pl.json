@@ -60,7 +60,11 @@
       "concept": "Koncepcja",
       "quiz": "Quiz",
       "custom": "Własny"
-    }
+    },
+    "makePublic": "Publiczna",
+    "publicDescription": "Publiczne talie mogą być odkrywane i kopiowane przez innych użytkowników",
+    "makePrivate": "Prywatna",
+    "privateDescription": "Prywatne talie są widoczne tylko dla ich właściciela"
   },
   "card": {
     "front": "Przód",

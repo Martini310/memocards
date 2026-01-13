@@ -9,6 +9,7 @@ class DeckCreate(BaseModel):
     deck_type: DeckType = DeckType.CUSTOM
     source_language: Optional[str] = None
     target_language: Optional[str] = None
+    is_public: bool = False
 
 class DeckUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=200)

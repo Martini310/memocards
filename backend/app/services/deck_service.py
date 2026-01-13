@@ -37,6 +37,7 @@ class DeckService:
             deck_type=data.deck_type,
             source_language=data.source_language,
             target_language=data.target_language,
+            is_public=data.is_public,
         )
         
         return await self.deck_repo.create(deck)
@@ -92,10 +93,10 @@ class DeckService:
         return await self.deck_repo.get_official_decks()
     
     async def get_public_decks(
-        self, limit: int = 100, skip: int = 0
+        self, limit: int = 100, skip: int = 0, exclude_user_id: Optional[str] = None
     ) -> List[Deck]:
-        """Get public decks"""
-        return await self.deck_repo.get_public_decks(limit, skip)
+        """Get public decks, optionally excluding decks owned by a specific user"""
+        return await self.deck_repo.get_public_decks(limit, skip, exclude_user_id)
     
     async def update_deck(
         self, deck_id: str, user_id: str, data: DeckUpdate
@@ -139,6 +140,16 @@ class DeckService:
                 detail="Cannot copy this deck",
             )
         
+        # Check if user already has a copy of this specific deck
+        already_has_copy = await self.deck_repo.has_user_deck_with_source(
+            user_id, original.id
+        )
+        if already_has_copy:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You already have this deck in your collection. Please remove the existing copy first.",
+            )
+        
         # Check limits
         current_count = await self.deck_repo.count_user_decks(user_id)
         max_decks = limits.get("max_decks", 10)
@@ -159,6 +170,7 @@ class DeckService:
             target_language=original.target_language,
             is_official=False,
             is_public=False,
+            source_deck_id=original.id,  # Track the original deck
         )
         new_deck = await self.deck_repo.create(new_deck)
         

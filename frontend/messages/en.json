@@ -60,7 +60,11 @@
       "concept": "Concept",
       "quiz": "Quiz",
       "custom": "Custom"
-    }
+    },
+    "makePublic": "Public",
+    "publicDescription": "Public decks can be discovered and copied by other users",
+    "makePrivate": "Private",
+    "privateDescription": "Private decks are only visible to their owner"
   },
   "card": {
     "front": "Front",

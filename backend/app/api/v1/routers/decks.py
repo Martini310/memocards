@@ -127,11 +127,13 @@ async def get_official_decks(db: AsyncSession = Depends(get_db)):
 async def get_public_decks(
     limit: int = Query(100, ge=1, le=500),
     skip: int = Query(0, ge=0),
+    current_user: Optional[User] = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get public community decks"""
+    """Get public community decks (excluding current user's decks)"""
     deck_service = DeckService(db)
-    decks = await deck_service.get_public_decks(limit, skip)
+    exclude_user_id = current_user.id if current_user else None
+    decks = await deck_service.get_public_decks(limit, skip, exclude_user_id)
     return [
         DeckResponse(
             id=d.id,

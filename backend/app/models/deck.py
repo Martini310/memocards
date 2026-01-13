@@ -48,6 +48,11 @@ class Deck(Base, TimestampMixin):
     is_official: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_public: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     
+    # Track original deck if this is a copy
+    source_deck_id: Mapped[Optional[str]] = mapped_column(
+        String, ForeignKey("decks.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    
     # Stats (denormalized for performance)
     card_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     

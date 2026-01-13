@@ -27,11 +27,11 @@ export default function BrowsePage() {
 
         const officialList: Deck[] = Array.isArray(officialResp)
           ? officialResp
-          : (officialResp?.decks ?? []);
+          : [];
 
         const publicList: Deck[] = Array.isArray(publicResp)
           ? publicResp
-          : (publicResp?.decks ?? []);
+          : [];
 
         setOfficialDecks(officialList);
         setPublicDecks(publicList);
@@ -83,11 +83,28 @@ export default function BrowsePage() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(officialDecks ?? []).map((deck) => (
-              <DeckCard
-                key={deck.id}
-                deck={deck}
-                onStudy={(id) => (window.location.href = `/learn/${id}`)}
-              />
+              <Card key={deck.id} className="hover:shadow-md transition-shadow">
+                <CardHeader>
+                  <CardTitle>{deck.title}</CardTitle>
+                  {deck.description && (
+                    <CardDescription>{deck.description}</CardDescription>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">
+                      {deck.card_count} {t('deck.cards')}
+                    </span>
+                    <Button
+                      size="sm"
+                      onClick={() => handleCopyDeck(deck.id)}
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      {t('browse.addToCollection')}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         )}

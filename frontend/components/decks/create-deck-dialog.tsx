@@ -54,11 +54,18 @@ export function CreateDeckDialog({
     type: 'custom',
     source_language: '',
     target_language: '',
+    is_public: false,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
+    // Map type to deck_type for backend
+    const submitData = {
+      ...formData,
+      deck_type: formData.type,
+    };
+    delete (submitData as any).type;
+    await onSubmit(submitData);
     // Reset form on success
     if (!loading) {
       setFormData({
@@ -67,6 +74,7 @@ export function CreateDeckDialog({
         type: 'custom',
         source_language: '',
         target_language: '',
+        is_public: false,
       });
     }
   };
@@ -172,6 +180,25 @@ export function CreateDeckDialog({
                 </div>
               </>
             )}
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="is_public"
+                  checked={formData.is_public}
+                  onChange={(e) =>
+                    setFormData({ ...formData, is_public: e.target.checked })
+                  }
+                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                />
+                <Label htmlFor="is_public" className="cursor-pointer">
+                  {t('deck.makePublic') || 'Make this deck public'}
+                </Label>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t('deck.publicDescription') || 'Public decks can be discovered and copied by other users'}
+              </p>
+            </div>
           </div>
           <DialogFooter>
             <Button

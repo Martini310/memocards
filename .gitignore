@@ -3,6 +3,7 @@
 # IDE and editors
 .idea/
 .vscode/
+pyrightconfig.json
 
 # Dependencies
 frontend/node_modules/*

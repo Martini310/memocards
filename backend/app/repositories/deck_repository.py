@@ -58,12 +58,20 @@ class DeckRepository:
         return list(result.scalars().all())
     
     async def get_public_decks(
-        self, limit: int = 100, skip: int = 0
+        self, limit: int = 100, skip: int = 0, exclude_user_id: Optional[str] = None
     ) -> List[Deck]:
-        """Get public (non-official) decks"""
+        """Get public (non-official) decks, optionally excluding decks owned by a specific user"""
+        conditions = [
+            Deck.is_public == True,
+            Deck.is_official == False
+        ]
+        
+        if exclude_user_id:
+            conditions.append(Deck.owner_id != exclude_user_id)
+        
         result = await self.db.execute(
             select(Deck)
-            .where(and_(Deck.is_public == True, Deck.is_official == False))
+            .where(and_(*conditions))
             .order_by(Deck.created_at.desc())
             .offset(skip)
             .limit(limit)
@@ -100,4 +108,20 @@ class DeckRepository:
         if deck:
             deck.card_count += delta
             await self.db.flush()
+    
+    async def has_user_deck_with_source(
+        self, user_id: str, source_deck_id: str
+    ) -> bool:
+        """Check if user already has a deck copied from the given source deck"""
+        result = await self.db.execute(
+            select(func.count(Deck.id))
+            .where(
+                and_(
+                    Deck.owner_id == user_id,
+                    Deck.source_deck_id == source_deck_id
+                )
+            )
+        )
+        count = result.scalar() or 0
+        return count > 0
 
