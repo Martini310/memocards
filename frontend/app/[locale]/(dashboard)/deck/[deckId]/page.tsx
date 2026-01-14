@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { ArrowLeft, Plus, Play } from 'lucide-react';
+import { ArrowLeft, Plus, Play, Download } from 'lucide-react';
 import Link from 'next/link';
 import { CreateCardDialog } from '@/components/decks/create-card-dialog';
 
@@ -38,6 +38,24 @@ export default function DeckViewPage() {
       toast.error(t('common.error'));
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleExport = async () => {
+    if (!deckId) return;
+    try {
+      const blob = await api.exportDeck(deckId as any);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${deck?.title || 'deck'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success(t('deck.export.success'));
+    } catch (error) {
+      toast.error(t('deck.export.error'));
     }
   };
 
@@ -96,6 +114,10 @@ export default function DeckViewPage() {
           )}
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" onClick={handleExport}>
+            <Download className="h-4 w-4 mr-2" />
+            {t('deck.export.export')}
+          </Button>
           <Button asChild>
             <Link href={`/learn/${deckId}`}>
               <Play className="h-4 w-4 mr-2" />

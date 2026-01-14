@@ -64,7 +64,27 @@
     "makePublic": "Publiczna",
     "publicDescription": "Publiczne talie mogą być odkrywane i kopiowane przez innych użytkowników",
     "makePrivate": "Prywatna",
-    "privateDescription": "Prywatne talie są widoczne tylko dla ich właściciela"
+    "privateDescription": "Prywatne talie są widoczne tylko dla ich właściciela",
+    "import": {
+      "title": "Importuj talię z CSV",
+      "description": "Prześlij plik CSV, aby utworzyć nową talię z fiszkami",
+      "selectFile": "Wybierz plik CSV",
+      "fileFormat": "Plik CSV musi mieć kolumny 'front' i 'back'. Zobacz README, aby poznać szczegóły formatu.",
+      "titlePlaceholder": "np. Słownictwo hiszpańskie",
+      "descriptionPlaceholder": "Opcjonalny opis...",
+      "makeOfficial": "Oznacz jako oficjalną",
+      "officialDescription": "Oficjalne talie są dostępne dla wszystkich użytkowników (tylko dla administratorów)",
+      "import": "Importuj",
+      "success": "Talia zaimportowana pomyślnie!",
+      "error": "Nie udało się zaimportować talii",
+      "invalidFileType": "Plik musi być plikiem CSV",
+      "noFileSelected": "Proszę wybrać plik CSV"
+    },
+    "export": {
+      "export": "Eksportuj",
+      "success": "Talia wyeksportowana pomyślnie!",
+      "error": "Nie udało się wyeksportować talii"
+    }
   },
   "card": {
     "front": "Przód",

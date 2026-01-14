@@ -14,6 +14,7 @@ export interface User {
   email: string;
   name: string;
   language_preference: string;
+  role?: 'user' | 'admin';
   is_premium?: boolean;
   created_at: string;
 }
@@ -336,6 +337,76 @@ class ApiClient {
       created_at: raw.created_at,
       updated_at: raw.updated_at,
     };
+  }
+
+  async importDeck(
+    file: File,
+    title: string,
+    description?: string,
+    isPublic: boolean = false,
+    isOfficial: boolean = false
+  ): Promise<Deck> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('title', title);
+    if (description) {
+      formData.append('description', description);
+    }
+    formData.append('is_public', String(isPublic));
+    formData.append('is_official', String(isOfficial));
+
+    const token = typeof window !== 'undefined' ? tokenStore.getAccessToken() : null;
+    const headers: HeadersInit = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    // Don't set Content-Type for FormData - browser will set it with boundary
+
+    const response = await fetch(`${this.baseURL}/decks/import`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: 'Import failed' }));
+      throw new Error(error.detail || 'Import failed');
+    }
+
+    const raw = await response.json();
+    return {
+      id: raw.id,
+      title: raw.title,
+      description: raw.description,
+      type: raw.deck_type || raw.type || 'custom',
+      source_language: raw.source_language,
+      target_language: raw.target_language,
+      card_count: raw.card_count,
+      is_official: raw.is_official || false,
+      is_public: raw.is_public || false,
+      created_at: raw.created_at,
+      updated_at: raw.updated_at,
+    };
+  }
+
+  async exportDeck(deckId: string | number): Promise<Blob> {
+    const token = typeof window !== 'undefined' ? tokenStore.getAccessToken() : null;
+    const headers: HeadersInit = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${this.baseURL}/decks/${deckId}/export`, {
+      method: 'GET',
+      headers,
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: 'Export failed' }));
+      throw new Error(error.detail || 'Export failed');
+    }
+
+    return await response.blob();
   }
 
   // Card endpoints

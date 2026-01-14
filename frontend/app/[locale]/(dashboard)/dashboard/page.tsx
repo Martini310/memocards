@@ -9,8 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { Plus, BookOpen, Target, Layers } from 'lucide-react';
+import { Plus, BookOpen, Target, Layers, Upload } from 'lucide-react';
 import { CreateDeckDialog } from '@/components/decks/create-deck-dialog';
+import { ImportDeckDialog } from '@/components/decks/import-deck-dialog';
 import { DeckCard } from '@/components/decks/deck-card';
 
 export default function DashboardPage() {
@@ -21,6 +22,7 @@ export default function DashboardPage() {
   const [stats, setStats] = useState<Record<number, LearningStats>>({});
   const [loading, setLoading] = useState(true);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [totalDue, setTotalDue] = useState(0);
 
@@ -84,6 +86,10 @@ export default function DashboardPage() {
     }
   };
 
+  const handleImportSuccess = async (deck: Deck) => {
+    await loadData();
+  };
+
   const totalCards = decks.reduce((sum, d) => sum + d.card_count, 0);
 
   if (loading) {
@@ -113,10 +119,16 @@ export default function DashboardPage() {
           </h1>
           <p className="text-muted-foreground">{t('dashboard.title')}</p>
         </div>
-        <Button onClick={() => setCreateDialogOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />
-          {t('dashboard.createDeck')}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setImportDialogOpen(true)}>
+            <Upload className="h-4 w-4 mr-2" />
+            {t('deck.import.import')}
+          </Button>
+          <Button onClick={() => setCreateDialogOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            {t('dashboard.createDeck')}
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -194,6 +206,11 @@ export default function DashboardPage() {
         onOpenChange={setCreateDialogOpen}
         onSubmit={handleCreateDeck}
         loading={creating}
+      />
+      <ImportDeckDialog
+        open={importDialogOpen}
+        onOpenChange={setImportDialogOpen}
+        onSuccess={handleImportSuccess}
       />
     </div>
   );

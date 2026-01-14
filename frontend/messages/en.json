@@ -64,7 +64,27 @@
     "makePublic": "Public",
     "publicDescription": "Public decks can be discovered and copied by other users",
     "makePrivate": "Private",
-    "privateDescription": "Private decks are only visible to their owner"
+    "privateDescription": "Private decks are only visible to their owner",
+    "import": {
+      "title": "Import Deck from CSV",
+      "description": "Upload a CSV file to create a new deck with flashcards",
+      "selectFile": "Select CSV File",
+      "fileFormat": "CSV file must have 'front' and 'back' columns. See README for format details.",
+      "titlePlaceholder": "e.g., Spanish Vocabulary",
+      "descriptionPlaceholder": "Optional description...",
+      "makeOfficial": "Mark as Official",
+      "officialDescription": "Official decks are available to all users (admin only)",
+      "import": "Import",
+      "success": "Deck imported successfully!",
+      "error": "Failed to import deck",
+      "invalidFileType": "File must be a CSV file",
+      "noFileSelected": "Please select a CSV file"
+    },
+    "export": {
+      "export": "Export",
+      "success": "Deck exported successfully!",
+      "error": "Failed to export deck"
+    }
   },
   "card": {
     "front": "Front",
