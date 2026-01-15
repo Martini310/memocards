@@ -5,11 +5,15 @@ from datetime import datetime
 class FlashcardCreate(BaseModel):
     front_content: str = Field(min_length=1, max_length=5000)
     back_content: str = Field(min_length=1, max_length=5000)
+    image_path: Optional[str] = Field(None, max_length=500)
+    audio_path: Optional[str] = Field(None, max_length=500)
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
 class FlashcardUpdate(BaseModel):
     front_content: Optional[str] = Field(None, min_length=1, max_length=5000)
     back_content: Optional[str] = Field(None, min_length=1, max_length=5000)
+    image_path: Optional[str] = Field(None, max_length=500)
+    audio_path: Optional[str] = Field(None, max_length=500)
     metadata: Optional[Dict[str, Any]] = None
 
 class FlashcardResponse(BaseModel):

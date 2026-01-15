@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Dialog,
@@ -39,6 +39,7 @@ interface CreateDeckDialogProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: Partial<Deck>) => Promise<void>;
   loading?: boolean;
+  deck?: Deck | null;
 }
 
 export function CreateDeckDialog({
@@ -46,6 +47,7 @@ export function CreateDeckDialog({
   onOpenChange,
   onSubmit,
   loading = false,
+  deck = null,
 }: CreateDeckDialogProps) {
   const t = useTranslations();
   const [formData, setFormData] = useState({
@@ -57,6 +59,30 @@ export function CreateDeckDialog({
     is_public: false,
   });
 
+  // Populate form when editing
+  useEffect(() => {
+    if (deck && open) {
+      setFormData({
+        title: deck.title || '',
+        description: deck.description || '',
+        type: deck.type || 'custom',
+        source_language: deck.source_language || '',
+        target_language: deck.target_language || '',
+        is_public: deck.is_public || false,
+      });
+    } else if (!deck && open) {
+      // Reset form when creating new deck
+      setFormData({
+        title: '',
+        description: '',
+        type: 'custom',
+        source_language: '',
+        target_language: '',
+        is_public: false,
+      });
+    }
+  }, [deck, open]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     // Map type to deck_type for backend
@@ -66,8 +92,8 @@ export function CreateDeckDialog({
     };
     delete (submitData as any).type;
     await onSubmit(submitData);
-    // Reset form on success
-    if (!loading) {
+    // Reset form on success only if creating (not editing)
+    if (!loading && !deck) {
       setFormData({
         title: '',
         description: '',
@@ -79,6 +105,8 @@ export function CreateDeckDialog({
     }
   };
 
+  const isEditMode = !!deck;
+
   const isLanguageType = formData.type === 'language';
 
   return (
@@ -86,9 +114,9 @@ export function CreateDeckDialog({
       <DialogContent className="sm:max-w-[425px]">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>{t('dashboard.createDeck')}</DialogTitle>
+            <DialogTitle>{isEditMode ? t('deck.edit') : t('dashboard.createDeck')}</DialogTitle>
             <DialogDescription>
-              Create a new deck to organize your flashcards.
+              {isEditMode ? 'Edit deck details.' : 'Create a new deck to organize your flashcards.'}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -210,7 +238,7 @@ export function CreateDeckDialog({
             </Button>
             <Button type="submit" disabled={loading || !formData.title}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('common.create')}
+              {isEditMode ? t('common.save') : t('common.create')}
             </Button>
           </DialogFooter>
         </form>

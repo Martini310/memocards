@@ -84,7 +84,8 @@
       "export": "Export",
       "success": "Deck exported successfully!",
       "error": "Failed to export deck"
-    }
+    },
+    "updated": "Deck updated"
   },
   "card": {
     "front": "Front",
@@ -92,7 +93,15 @@
     "showAnswer": "Show Answer",
     "edit": "Edit",
     "delete": "Delete",
-    "created": "Card created"
+    "created": "Card created",
+    "updated": "Card updated",
+    "deleted": "Card deleted",
+    "imageUrl": "Image URL",
+    "imageUrlPlaceholder": "https://example.com/image.jpg",
+    "context": "Context",
+    "contextPlaceholder": "Additional context or notes...",
+    "editCard": "Edit Card",
+    "createCard": "Create Card"
   },
   "learning": {
     "session": "Learning Session",

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Dialog,
@@ -15,12 +15,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
+import type { Flashcard } from '@/lib/api';
+
+interface CardFormData {
+  front: string;
+  back: string;
+  imageUrl?: string;
+  context?: string;
+}
 
 interface CreateCardDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: { front: string; back: string }) => Promise<void>;
+  onSubmit: (data: CardFormData) => Promise<void>;
   loading?: boolean;
+  card?: Flashcard | null;
 }
 
 export function CreateCardDialog({
@@ -28,26 +37,61 @@ export function CreateCardDialog({
   onOpenChange,
   onSubmit,
   loading = false,
+  card = null,
 }: CreateCardDialogProps) {
   const t = useTranslations();
-  const [formData, setFormData] = useState({ front: '', back: '' });
+  const [formData, setFormData] = useState<CardFormData>({
+    front: '',
+    back: '',
+    imageUrl: '',
+    context: '',
+  });
+
+  // Populate form when editing
+  useEffect(() => {
+    if (card && open) {
+      setFormData({
+        front: card.front || '',
+        back: card.back || '',
+        imageUrl: card.front_image_url || card.image_path || '',
+        context: card.metadata?.context || '',
+      });
+    } else if (!card && open) {
+      // Reset form when creating new card
+      setFormData({
+        front: '',
+        back: '',
+        imageUrl: '',
+        context: '',
+      });
+    }
+  }, [card, open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await onSubmit(formData);
     // Reset form on success
-    if (!loading) {
-      setFormData({ front: '', back: '' });
+    if (!loading && !card) {
+      setFormData({
+        front: '',
+        back: '',
+        imageUrl: '',
+        context: '',
+      });
     }
   };
 
+  const isEditMode = !!card;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>{t('deck.createCard')}</DialogTitle>
-            <DialogDescription>Create a new card for this deck.</DialogDescription>
+            <DialogTitle>{isEditMode ? t('card.editCard') : t('card.createCard')}</DialogTitle>
+            <DialogDescription>
+              {isEditMode ? 'Edit the card details.' : 'Create a new card for this deck.'}
+            </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
@@ -71,6 +115,26 @@ export function CreateCardDialog({
                 required
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="imageUrl">{t('card.imageUrl')}</Label>
+              <Input
+                id="imageUrl"
+                type="url"
+                value={formData.imageUrl}
+                onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                placeholder={t('card.imageUrlPlaceholder')}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="context">{t('card.context')}</Label>
+              <Textarea
+                id="context"
+                value={formData.context}
+                onChange={(e) => setFormData({ ...formData, context: e.target.value })}
+                placeholder={t('card.contextPlaceholder')}
+                rows={3}
+              />
+            </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -78,7 +142,7 @@ export function CreateCardDialog({
             </Button>
             <Button type="submit" disabled={loading || !formData.front || !formData.back}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('common.create')}
+              {isEditMode ? t('common.save') : t('common.create')}
             </Button>
           </DialogFooter>
         </form>

@@ -48,6 +48,8 @@ class FlashcardService:
             deck_id=deck_id,
             front_content=data.front_content,
             back_content=data.back_content,
+            image_path=getattr(data, 'image_path', None),
+            audio_path=getattr(data, 'audio_path', None),
             extra_data=data.metadata,
             position=max_pos + 1,
         )
@@ -91,6 +93,8 @@ class FlashcardService:
                 deck_id=deck_id,
                 front_content=data.front_content,
                 back_content=data.back_content,
+                image_path=getattr(data, 'image_path', None),
+                audio_path=getattr(data, 'audio_path', None),
                 extra_data=data.metadata,
                 position=max_pos + 1 + i,
             )

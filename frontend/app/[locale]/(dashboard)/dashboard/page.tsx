@@ -23,6 +23,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
   const [creating, setCreating] = useState(false);
   const [totalDue, setTotalDue] = useState(0);
 
@@ -72,6 +73,39 @@ export default function DashboardPage() {
     } finally {
       setCreating(false);
     }
+  };
+
+  const handleEditDeck = async (data: Partial<Deck>) => {
+    if (!editingDeck) return;
+    setCreating(true);
+    try {
+      const updatedDeck = await api.updateDeck(editingDeck.id, data);
+      setDecks(decks.map((d) => (d.id === editingDeck.id ? updatedDeck : d)));
+      setEditingDeck(null);
+      setCreateDialogOpen(false);
+      toast.success('Deck updated!');
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to update deck'
+      );
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const openEditDialog = (deck: Deck) => {
+    setEditingDeck(deck);
+    setCreateDialogOpen(true);
+  };
+
+  const openCreateDialog = () => {
+    setEditingDeck(null);
+    setCreateDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setCreateDialogOpen(false);
+    setEditingDeck(null);
   };
 
   const handleDeleteDeck = async (deckId: number) => {
@@ -124,7 +158,7 @@ export default function DashboardPage() {
             <Upload className="h-4 w-4 mr-2" />
             {t('deck.import.import')}
           </Button>
-          <Button onClick={() => setCreateDialogOpen(true)}>
+          <Button onClick={openCreateDialog}>
             <Plus className="h-4 w-4 mr-2" />
             {t('dashboard.createDeck')}
           </Button>
@@ -196,6 +230,7 @@ export default function DashboardPage() {
               stats={stats[deck.id]}
               onDelete={handleDeleteDeck}
               onStudy={(id) => router.push(`/learn/${id}`)}
+              onEdit={openEditDialog}
             />
           ))}
         </div>
@@ -203,9 +238,10 @@ export default function DashboardPage() {
 
       <CreateDeckDialog
         open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-        onSubmit={handleCreateDeck}
+        onOpenChange={closeDialog}
+        onSubmit={editingDeck ? handleEditDeck : handleCreateDeck}
         loading={creating}
+        deck={editingDeck}
       />
       <ImportDeckDialog
         open={importDialogOpen}

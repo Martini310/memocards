@@ -84,7 +84,8 @@
       "export": "Eksportuj",
       "success": "Talia wyeksportowana pomyślnie!",
       "error": "Nie udało się wyeksportować talii"
-    }
+    },
+    "updated": "Talia zaktualizowana"
   },
   "card": {
     "front": "Przód",
@@ -92,7 +93,15 @@
     "showAnswer": "Pokaż odpowiedź",
     "edit": "Edytuj",
     "delete": "Usuń",
-    "created": "Karta utworzona"
+    "created": "Karta utworzona",
+    "updated": "Karta zaktualizowana",
+    "deleted": "Karta usunięta",
+    "imageUrl": "URL obrazu",
+    "imageUrlPlaceholder": "https://example.com/image.jpg",
+    "context": "Kontekst",
+    "contextPlaceholder": "Dodatkowy kontekst lub notatki...",
+    "editCard": "Edytuj kartę",
+    "createCard": "Utwórz kartę"
   },
   "learning": {
     "session": "Sesja nauki",

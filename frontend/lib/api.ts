@@ -50,6 +50,9 @@ export interface Flashcard {
   back_image_url?: string;
   front_audio_url?: string;
   back_audio_url?: string;
+  image_path?: string;
+  audio_path?: string;
+  metadata?: Record<string, any>;
   created_at: string;
   updated_at: string;
 }
@@ -423,6 +426,9 @@ class ApiClient {
       back_image_url: c.back_image_url ?? c.image_path ?? undefined,
       front_audio_url: c.front_audio_url ?? c.audio_path ?? undefined,
       back_audio_url: c.back_audio_url ?? c.audio_path ?? undefined,
+      image_path: c.image_path,
+      audio_path: c.audio_path,
+      metadata: c.metadata || {},
       created_at: c.created_at,
       updated_at: c.updated_at,
     }));
@@ -431,21 +437,59 @@ class ApiClient {
   }
 
   async getCard(id: string | number): Promise<Flashcard> {
-    return this.request<Flashcard>(`/cards/${id}`);
+    const raw = await this.request<any>(`/cards/${id}`);
+    return {
+      id: raw.id,
+      deck_id: raw.deck_id,
+      front: raw.front_content || raw.front || '',
+      back: raw.back_content || raw.back || '',
+      front_image_url: raw.image_path,
+      back_image_url: raw.image_path,
+      front_audio_url: raw.audio_path,
+      back_audio_url: raw.audio_path,
+      image_path: raw.image_path,
+      audio_path: raw.audio_path,
+      metadata: raw.metadata || {},
+      created_at: raw.created_at,
+      updated_at: raw.updated_at,
+    };
   }
 
   async createCard(deckId: string | number, data: Partial<Flashcard> & Record<string, any>): Promise<Flashcard> {
     // Normalize front/back -> front_content/back_content to satisfy backend validation
-    const payload = {
-      ...data,
+    // Also handle image_url -> image_path
+    const metadata: Record<string, any> = {};
+    if ((data as any).context) {
+      metadata.context = (data as any).context;
+    }
+    
+    const payload: any = {
       front_content: (data as any).front ?? (data as any).front_content,
       back_content: (data as any).back ?? (data as any).back_content,
+      image_path: (data as any).imageUrl ?? (data as any).image_path ?? (data as any).front_image_url,
+      metadata: Object.keys(metadata).length > 0 ? metadata : (data.metadata || {}),
     };
 
-    return this.request<Flashcard>(`/cards/deck/${deckId}`, {
+    const raw = await this.request<any>(`/cards/deck/${deckId}`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+    
+    return {
+      id: raw.id,
+      deck_id: raw.deck_id,
+      front: raw.front_content || raw.front || '',
+      back: raw.back_content || raw.back || '',
+      front_image_url: raw.image_path,
+      back_image_url: raw.image_path,
+      front_audio_url: raw.audio_path,
+      back_audio_url: raw.audio_path,
+      image_path: raw.image_path,
+      audio_path: raw.audio_path,
+      metadata: raw.metadata || {},
+      created_at: raw.created_at,
+      updated_at: raw.updated_at,
+    };
   }
 
   async createCardsBulk(
@@ -464,11 +508,48 @@ class ApiClient {
     });
   }
 
-  async updateCard(id: string | number, data: Partial<Flashcard>): Promise<Flashcard> {
-    return this.request<Flashcard>(`/cards/${id}`, {
+  async updateCard(id: string | number, data: Partial<Flashcard> & Record<string, any>): Promise<Flashcard> {
+    // Normalize front/back -> front_content/back_content
+    // Also handle image_url -> image_path
+    const metadata: Record<string, any> = { ...(data.metadata || {}) };
+    if ((data as any).context) {
+      metadata.context = (data as any).context;
+    }
+    
+    const payload: any = {};
+    if ((data as any).front !== undefined || (data as any).front_content !== undefined) {
+      payload.front_content = (data as any).front ?? (data as any).front_content;
+    }
+    if ((data as any).back !== undefined || (data as any).back_content !== undefined) {
+      payload.back_content = (data as any).back ?? (data as any).back_content;
+    }
+    if ((data as any).imageUrl !== undefined || (data as any).image_path !== undefined || (data as any).front_image_url !== undefined) {
+      payload.image_path = (data as any).imageUrl ?? (data as any).image_path ?? (data as any).front_image_url;
+    }
+    if (Object.keys(metadata).length > 0) {
+      payload.metadata = metadata;
+    }
+
+    const raw = await this.request<any>(`/cards/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
+    
+    return {
+      id: raw.id,
+      deck_id: raw.deck_id,
+      front: raw.front_content || raw.front || '',
+      back: raw.back_content || raw.back || '',
+      front_image_url: raw.image_path,
+      back_image_url: raw.image_path,
+      front_audio_url: raw.audio_path,
+      back_audio_url: raw.audio_path,
+      image_path: raw.image_path,
+      audio_path: raw.audio_path,
+      metadata: raw.metadata || {},
+      created_at: raw.created_at,
+      updated_at: raw.updated_at,
+    };
   }
 
   async deleteCard(id: string | number): Promise<void> {

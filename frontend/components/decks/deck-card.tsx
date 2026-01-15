@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { BookOpen, Layers, Play, Trash2 } from 'lucide-react';
+import { BookOpen, Layers, Play, Trash2, Edit } from 'lucide-react';
 import { type Deck, type LearningStats } from '@/lib/api';
 
 interface DeckCardProps {
@@ -14,9 +14,10 @@ interface DeckCardProps {
   stats?: LearningStats;
   onDelete?: (deckId: number) => void;
   onStudy?: (deckId: number) => void;
+  onEdit?: (deck: Deck) => void;
 }
 
-export function DeckCard({ deck, stats, onDelete, onStudy }: DeckCardProps) {
+export function DeckCard({ deck, stats, onDelete, onStudy, onEdit }: DeckCardProps) {
   const t = useTranslations();
 
   const learningTypeLabels: Record<string, string> = {
@@ -107,6 +108,15 @@ export function DeckCard({ deck, stats, onDelete, onStudy }: DeckCardProps) {
             <BookOpen className="h-4 w-4" />
           </Link>
         </Button>
+        {!deck.is_official && onEdit && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onEdit(deck)}
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
+        )}
         {!deck.is_official && onDelete && (
           <Button
             size="sm"

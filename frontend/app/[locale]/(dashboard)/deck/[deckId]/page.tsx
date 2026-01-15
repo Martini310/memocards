@@ -8,9 +8,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { ArrowLeft, Plus, Play, Download } from 'lucide-react';
+import { ArrowLeft, Plus, Play, Download, Edit, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateCardDialog } from '@/components/decks/create-card-dialog';
+import { CreateDeckDialog } from '@/components/decks/create-deck-dialog';
+
+interface CardFormData {
+  front: string;
+  back: string;
+  imageUrl?: string;
+  audioUrl?: string;
+  context?: string;
+}
 
 export default function DeckViewPage() {
   const t = useTranslations();
@@ -23,15 +32,28 @@ export default function DeckViewPage() {
   const [loading, setLoading] = useState(true);
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingCard, setEditingCard] = useState<Flashcard | null>(null);
+  const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
+  const [deckDialogOpen, setDeckDialogOpen] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [updatingDeck, setUpdatingDeck] = useState(false);
 
-  const handleCreateCard = async (data: { front: string; back: string }) => {
+  const loadCards = async () => {
+    if (!deckId) return;
+    try {
+      const updated = await api.getDeckCards(deckId as any);
+      setCards(updated.cards);
+    } catch (error) {
+      toast.error(t('common.error'));
+    }
+  };
+
+  const handleCreateCard = async (data: CardFormData) => {
     if (!deckId) return;
     try {
       setCreating(true);
       await api.createCard(deckId as any, data);
-      const updated = await api.getDeckCards(deckId as any);
-      setCards(updated.cards);
+      await loadCards();
       setDialogOpen(false);
       toast.success(t('card.created'));
     } catch (error) {
@@ -39,6 +61,76 @@ export default function DeckViewPage() {
     } finally {
       setCreating(false);
     }
+  };
+
+  const handleEditCard = async (data: CardFormData) => {
+    if (!editingCard) return;
+    try {
+      setCreating(true);
+      await api.updateCard(editingCard.id, data);
+      await loadCards();
+      setEditingCard(null);
+      setDialogOpen(false);
+      toast.success(t('card.updated'));
+    } catch (error) {
+      toast.error(t('common.error'));
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleDeleteCard = async (cardId: string | number) => {
+    if (!confirm(t('common.confirm'))) return;
+    try {
+      await api.deleteCard(cardId);
+      await loadCards();
+      toast.success(t('card.deleted'));
+    } catch (error) {
+      toast.error(t('common.error'));
+    }
+  };
+
+  const openEditDialog = (card: Flashcard) => {
+    setEditingCard(card);
+    setDialogOpen(true);
+  };
+
+  const openCreateDialog = () => {
+    setEditingCard(null);
+    setDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setDialogOpen(false);
+    setEditingCard(null);
+  };
+
+  const handleEditDeck = async (data: Partial<Deck>) => {
+    if (!deckId) return;
+    try {
+      setUpdatingDeck(true);
+      const updatedDeck = await api.updateDeck(deckId as any, data);
+      setDeck(updatedDeck);
+      setDeckDialogOpen(false);
+      setEditingDeck(null);
+      toast.success(t('deck.updated') || 'Deck updated');
+    } catch (error) {
+      toast.error(t('common.error'));
+    } finally {
+      setUpdatingDeck(false);
+    }
+  };
+
+  const openEditDeckDialog = () => {
+    if (deck) {
+      setEditingDeck(deck);
+      setDeckDialogOpen(true);
+    }
+  };
+
+  const closeDeckDialog = () => {
+    setDeckDialogOpen(false);
+    setEditingDeck(null);
   };
 
   const handleExport = async () => {
@@ -114,6 +206,10 @@ export default function DeckViewPage() {
           )}
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" onClick={openEditDeckDialog}>
+            <Edit className="h-4 w-4 mr-2" />
+            {t('deck.edit')}
+          </Button>
           <Button variant="outline" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             {t('deck.export.export')}
@@ -124,7 +220,7 @@ export default function DeckViewPage() {
               {t('deck.study')}
             </Link>
           </Button>
-          <Button variant="outline" onClick={() => setDialogOpen(true)}>
+          <Button variant="outline" onClick={openCreateDialog}>
             <Plus className="h-4 w-4 mr-2" />
             {t('deck.addCard')}
           </Button>
@@ -135,7 +231,7 @@ export default function DeckViewPage() {
       {cards.length === 0 ? (
         <Card className="p-12 text-center">
           <p className="text-muted-foreground mb-4">No cards in this deck yet.</p>
-          <Button onClick={() => setDialogOpen(true)}>
+          <Button onClick={openCreateDialog}>
             <Plus className="h-4 w-4 mr-2" />
             {t('deck.addCard')}
           </Button>
@@ -145,20 +241,72 @@ export default function DeckViewPage() {
           {cards.map((card) => (
             <Card key={card.id} className="hover:shadow-md transition-shadow">
               <CardHeader>
-                <CardTitle className="text-lg">{t('card.front')}</CardTitle>
-                <CardDescription className="line-clamp-2">{card.front}</CardDescription>
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <CardTitle className="text-lg">{t('card.front')}</CardTitle>
+                    <CardDescription className="line-clamp-2">{card.front}</CardDescription>
+                  </div>
+                  <div className="flex gap-1 ml-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => openEditDialog(card)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive hover:text-destructive"
+                      onClick={() => handleDeleteCard(card.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   <div className="text-sm font-medium">{t('card.back')}</div>
                   <p className="text-sm text-muted-foreground line-clamp-2">{card.back}</p>
+                  {card.image_path && (
+                    <div className="mt-2">
+                      <img
+                        src={card.image_path}
+                        alt="Card image"
+                        className="w-full h-32 object-cover rounded"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
+                  {card.metadata?.context && (
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      <span className="font-medium">{t('card.context')}:</span> {card.metadata.context}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
       )}
-      <CreateCardDialog open={dialogOpen} onOpenChange={setDialogOpen} onSubmit={handleCreateCard} loading={creating} />
+      <CreateCardDialog
+        open={dialogOpen}
+        onOpenChange={closeDialog}
+        onSubmit={editingCard ? handleEditCard : handleCreateCard}
+        loading={creating}
+        card={editingCard}
+      />
+      <CreateDeckDialog
+        open={deckDialogOpen}
+        onOpenChange={closeDeckDialog}
+        onSubmit={handleEditDeck}
+        loading={updatingDeck}
+        deck={editingDeck}
+      />
     </div>
   );
 }
