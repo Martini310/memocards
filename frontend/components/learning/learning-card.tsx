@@ -35,18 +35,74 @@ export function LearningCard({
 }: LearningCardProps) {
   const t = useTranslations();
   const { speak, stop } = useTTS();
-  const [showAnswer, setShowAnswer] = useState(false);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [hasBeenFlipped, setHasBeenFlipped] = useState(false);
   const [startTime, setStartTime] = useState(Date.now());
+  const [isContentLoaded, setIsContentLoaded] = useState(false);
 
   // Reset state when card changes
   useEffect(() => {
-    setShowAnswer(false);
+    setIsFlipped(false);
+    setHasBeenFlipped(false);
     setStartTime(Date.now());
+    setIsContentLoaded(false);
     stop();
   }, [card.id, stop]);
 
-  const handleShowAnswer = useCallback(() => {
-    setShowAnswer(true);
+  // Preload images and wait for them to load before showing content
+  useEffect(() => {
+    const imagesToLoad: HTMLImageElement[] = [];
+    let loadedCount = 0;
+    const totalImages = (card.front_image_url ? 1 : 0) + (card.back_image_url ? 1 : 0);
+
+    // If no images, show content immediately
+    if (totalImages === 0) {
+      setIsContentLoaded(true);
+      return;
+    }
+
+    const checkAllLoaded = () => {
+      loadedCount++;
+      if (loadedCount === totalImages) {
+        setIsContentLoaded(true);
+      }
+    };
+
+    // Preload front image
+    if (card.front_image_url) {
+      const img = new Image();
+      img.onload = checkAllLoaded;
+      img.onerror = checkAllLoaded; // Also mark as "loaded" on error to not block UI
+      img.src = card.front_image_url;
+      imagesToLoad.push(img);
+    }
+
+    // Preload back image
+    if (card.back_image_url) {
+      const img = new Image();
+      img.onload = checkAllLoaded;
+      img.onerror = checkAllLoaded; // Also mark as "loaded" on error to not block UI
+      img.src = card.back_image_url;
+      imagesToLoad.push(img);
+    }
+
+    // Cleanup: abort image loading if component unmounts or card changes
+    return () => {
+      imagesToLoad.forEach((img) => {
+        img.onload = null;
+        img.onerror = null;
+      });
+    };
+  }, [card.id, card.front_image_url, card.back_image_url]);
+
+  const handleFlip = useCallback(() => {
+    setIsFlipped((prev) => {
+      const newFlipped = !prev;
+      if (newFlipped) {
+        setHasBeenFlipped(true);
+      }
+      return newFlipped;
+    });
   }, []);
 
   const handleGrade = useCallback(
@@ -74,20 +130,25 @@ export function LearningCard({
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
-      if (!showAnswer && e.key === ' ') {
+      if (!hasBeenFlipped && e.key === ' ') {
         e.preventDefault();
-        handleShowAnswer();
-      } else if (showAnswer) {
-        const keyMap: Record<string, number> = { '1': 0, '2': 3, '3': 4, '4': 5 };
-        if (keyMap[e.key] !== undefined) {
-          handleGrade(keyMap[e.key]);
+        handleFlip();
+      } else if (hasBeenFlipped) {
+        if (e.key === ' ') {
+          e.preventDefault();
+          handleFlip();
+        } else {
+          const keyMap: Record<string, number> = { '1': 0, '2': 3, '3': 4, '4': 5 };
+          if (keyMap[e.key] !== undefined) {
+            handleGrade(keyMap[e.key]);
+          }
         }
       }
     };
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [showAnswer, handleShowAnswer, handleGrade]);
+  }, [hasBeenFlipped, handleFlip, handleGrade]);
 
   const progress = ((cardIndex + 1) / totalCards) * 100;
 
@@ -107,39 +168,70 @@ export function LearningCard({
       </div>
 
       {/* Card */}
-      <Card className="overflow-hidden min-h-[400px] flex flex-col">
-        <CardContent className="p-0 flex-1 flex flex-col">
-          {/* Front */}
-          <div className="p-8 text-center border-b bg-muted/30 flex-1 flex flex-col items-center justify-center">
-            <div className="flex items-center justify-center gap-3">
-              <h2 className="text-2xl sm:text-3xl font-medium">{card.front}</h2>
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => handleSpeakFront(card.front)}
-                className="shrink-0"
-              >
-                <Volume2 className="h-5 w-5" />
-              </Button>
+      <Card 
+        className="overflow-hidden flex flex-col cursor-pointer"
+        style={{ minHeight: '400px' }}
+        onClick={handleFlip}
+      >
+        <CardContent 
+          className="p-0 flex-1 flex flex-col relative"
+          style={{ perspective: '1000px' }}
+        >
+          {/* Flip container */}
+          {isContentLoaded && (
+            <div 
+              key={card.id}
+              className="absolute inset-0 transition-transform duration-1000"
+              style={{ 
+                transformStyle: 'preserve-3d',
+                transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
+              }}
+            >
+            {/* Front */}
+            <div 
+              className="absolute inset-0 p-8 text-center bg-muted/30 flex flex-col items-center justify-center"
+              style={{ backfaceVisibility: 'hidden' }}
+            >
+              <div className="flex items-center justify-center gap-3">
+                <h2 className="text-2xl sm:text-3xl font-medium">{card.front}</h2>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSpeakFront(card.front);
+                  }}
+                  className="shrink-0"
+                >
+                  <Volume2 className="h-5 w-5" />
+                </Button>
+              </div>
+              {card.front_image_url && (
+                <img
+                  src={card.front_image_url}
+                  alt="Front"
+                  className="mt-4 max-w-full h-auto rounded-lg max-h-64"
+                />
+              )}
             </div>
-            {card.front_image_url && (
-              <img
-                src={card.front_image_url}
-                alt="Front"
-                className="mt-4 max-w-full h-auto rounded-lg max-h-64"
-              />
-            )}
-          </div>
 
-          {/* Back (shown when answer is revealed) */}
-          {showAnswer && (
-            <div className="p-8 text-center border-t bg-background flex-1 flex flex-col items-center justify-center">
+            {/* Back */}
+            <div 
+              className="absolute inset-0 p-8 text-center bg-background flex flex-col items-center justify-center"
+              style={{ 
+                backfaceVisibility: 'hidden',
+                transform: 'rotateY(180deg)'
+              }}
+            >
               <div className="flex items-center justify-center gap-3">
                 <h2 className="text-2xl sm:text-3xl font-medium">{card.back}</h2>
                 <Button
                   size="icon"
                   variant="ghost"
-                  onClick={() => handleSpeakBack(card.back)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSpeakBack(card.back);
+                  }}
                   className="shrink-0"
                 >
                   <Volume2 className="h-5 w-5" />
@@ -153,15 +245,16 @@ export function LearningCard({
                 />
               )}
             </div>
+          </div>
           )}
         </CardContent>
       </Card>
 
       {/* Actions */}
       <div className="space-y-4">
-        {!showAnswer ? (
+        {!hasBeenFlipped ? (
           <Button
-            onClick={handleShowAnswer}
+            onClick={handleFlip}
             className="w-full h-12 text-lg"
             size="lg"
           >
