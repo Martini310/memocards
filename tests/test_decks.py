@@ -33,6 +33,9 @@ class DummyDeckRepo:
     async def increment_card_count(self, deck_id: str, n: int):
         return True
 
+    async def has_user_deck_with_source(self, user_id: str, source_deck_id: str):
+        return False
+
 
 class DummyCardRepo:
     async def delete_by_deck(self, deck_id: str):
@@ -77,7 +80,7 @@ def test_create_deck_success(monkeypatch):
     svc = DeckService(db=None)
 
     async def run():
-        deck = await svc.create_deck("user1", type("D", (), {"title": "x", "description": "", "deck_type": "basic", "source_language": "en", "target_language": "pl"})(), {"max_decks": 10})
+        deck = await svc.create_deck("user1", type("D", (), {"title": "x", "description": "", "deck_type": "basic", "source_language": "en", "target_language": "pl", "is_public": False})(), {"max_decks": 10})
         assert deck.id == "dnew"
         assert deck.owner_id == "user1"
 

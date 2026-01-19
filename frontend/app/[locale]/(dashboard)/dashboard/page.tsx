@@ -108,7 +108,7 @@ export default function DashboardPage() {
     setEditingDeck(null);
   };
 
-  const handleDeleteDeck = async (deckId: number) => {
+  const handleDeleteDeck = async (deckId: number | string) => {
     if (!window.confirm(t('common.confirm'))) return;
 
     try {

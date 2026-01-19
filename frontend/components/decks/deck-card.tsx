@@ -12,8 +12,8 @@ import { type Deck, type LearningStats } from '@/lib/api';
 interface DeckCardProps {
   deck: Deck;
   stats?: LearningStats;
-  onDelete?: (deckId: number) => void;
-  onStudy?: (deckId: number) => void;
+  onDelete?: (deckId: number | string) => void;
+  onStudy?: (deckId: number | string) => void;
   onEdit?: (deck: Deck) => void;
 }
 
