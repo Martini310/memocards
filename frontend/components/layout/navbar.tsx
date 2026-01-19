@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { BookOpen, LogOut, Settings } from 'lucide-react';
+import { ModeToggle } from '@/components/mode-toggle';
 
 export function Navbar() {
   const t = useTranslations();
@@ -38,7 +39,7 @@ export function Navbar() {
   }
 
   return (
-    <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <nav className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-6">
@@ -49,27 +50,26 @@ export function Navbar() {
             <div className="hidden md:flex items-center gap-4">
               <Link
                 href="/dashboard"
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  pathname?.includes('/dashboard')
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                }`}
+                className={`text-sm font-medium transition-colors hover:text-primary ${pathname?.includes('/dashboard')
+                  ? 'text-primary'
+                  : 'text-muted-foreground'
+                  }`}
               >
                 {t('nav.dashboard')}
               </Link>
               <Link
                 href="/browse"
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  pathname?.includes('/browse')
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                }`}
+                className={`text-sm font-medium transition-colors hover:text-primary ${pathname?.includes('/browse')
+                  ? 'text-primary'
+                  : 'text-muted-foreground'
+                  }`}
               >
                 {t('nav.browse')}
               </Link>
             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <ModeToggle />
             <Link href="/settings">
               <Button variant="ghost" size="icon">
                 <Settings className="h-5 w-5" />

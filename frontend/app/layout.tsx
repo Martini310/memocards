@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { defaultLocale } from '@/i18n/config';
 
-const inter = Inter({ subsets: ['latin'] });
+const font = Plus_Jakarta_Sans({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Memocards - Learn smarter with spaced repetition',
@@ -29,16 +29,25 @@ export const viewport: Viewport = {
 import { AuthProvider } from '@/components/providers/auth-provider';
 import { Toaster } from '@/components/ui/sonner';
 
+import { ThemeProvider } from '@/components/providers/theme-provider';
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang={defaultLocale} className="light">
-      <body className={inter.className}>
-        <AuthProvider>{children}</AuthProvider>
-        <Toaster />
+    <html lang={defaultLocale} suppressHydrationWarning>
+      <body className={font.className}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <AuthProvider>{children}</AuthProvider>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

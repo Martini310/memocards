@@ -19,7 +19,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const { user } = useAuth();
   const [decks, setDecks] = useState<Deck[]>([]);
-  const [stats, setStats] = useState<Record<number, LearningStats>>({});
+  const [stats, setStats] = useState<Record<string, LearningStats>>({});
   const [loading, setLoading] = useState(true);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
@@ -38,7 +38,7 @@ export default function DashboardPage() {
       setTotalDue(dueRes.total_due || 0);
 
       // Load stats for each deck
-      const deckStats: Record<number, LearningStats> = {};
+      const deckStats: Record<string, LearningStats> = {};
       for (const deck of decksRes.decks) {
         try {
           const statsRes = await api.getDeckStats(deck.id);
@@ -167,40 +167,40 @@ export default function DashboardPage() {
 
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-3 mb-8">
-        <Card>
+        <Card className="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white border-0 shadow-lg shadow-indigo-500/20">
           <CardContent className="flex items-center gap-4 p-6">
-            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-              <Target className="h-6 w-6 text-primary" />
+            <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <Target className="h-6 w-6 text-white" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{totalDue}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-3xl font-bold">{totalDue}</p>
+              <p className="text-sm text-indigo-100 font-medium">
                 {t('dashboard.dueToday')}
               </p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white border-0 shadow-lg shadow-emerald-500/20">
           <CardContent className="flex items-center gap-4 p-6">
-            <div className="h-12 w-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
-              <BookOpen className="h-6 w-6 text-emerald-500" />
+            <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <BookOpen className="h-6 w-6 text-white" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{totalCards}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-3xl font-bold">{totalCards}</p>
+              <p className="text-sm text-emerald-100 font-medium">
                 {t('dashboard.totalCards')}
               </p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0 shadow-lg shadow-blue-500/20">
           <CardContent className="flex items-center gap-4 p-6">
-            <div className="h-12 w-12 rounded-full bg-blue-500/10 flex items-center justify-center">
-              <Layers className="h-6 w-6 text-blue-500" />
+            <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <Layers className="h-6 w-6 text-white" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{decks.length}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-3xl font-bold">{decks.length}</p>
+              <p className="text-sm text-blue-100 font-medium">
                 {t('dashboard.decksCount')}
               </p>
             </div>
