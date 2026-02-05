@@ -4,6 +4,15 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).parent.parent
 
 class Settings:
+    # Project Info
+    PROJECT_NAME: str = "Memocards"
+    VERSION: str = "0.1.0"
+    API_V1_PREFIX: str = "/api/v1"
+
+    # Environment & Logging
+    ENVIRONMENT: str = os.environ.get('ENVIRONMENT', 'development')  # development, production, test
+    LOG_LEVEL: str = os.environ.get('LOG_LEVEL', 'INFO')
+
     # Database
     MONGO_URL: str = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
     DB_NAME: str = os.environ.get('DB_NAME', 'memocards')

@@ -55,3 +55,20 @@ See [backend/README.backend.md](backend/README.backend.md) for details.
 - Security hardening (JWT_SECRET enforcement).
 - Consolidated code under `app/`.
 - **Added CSV import/export functionality** (see [CSV_GUIDE.md](CSV_GUIDE.md)).
+
+## 📊 Logging
+
+Professional structured logging is implemented for both stacks.
+
+### Backend
+- Uses **structlog**.
+- **Development**: Pretty-printed colored console logs.
+- **Production** (`ENVIRONMENT=production`): JSON structured logs for observability.
+- Request middleware automatically logs request duration and status.
+- Configurable via `LOG_LEVEL` (default: INFO).
+
+### Frontend
+- Uses **pino**.
+- **Server-side**: Pretty-printed logs in development, JSON in production.
+- **Client-side**: Structured object logging for easier browser console inspection.
+- Import `logger` from `@/lib/logger` to use.

@@ -85,6 +85,7 @@ class Settings(BaseSettings):
 
     # Environment
     ENVIRONMENT: str = os.environ.get("ENVIRONMENT", "development")
+    LOG_LEVEL: str = os.environ.get("LOG_LEVEL", "INFO")
     DEBUG: bool = os.environ.get("DEBUG", "false").lower() == "true"
     
     def __init__(self, **kwargs):

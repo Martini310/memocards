@@ -12,12 +12,48 @@ from .api.v1.routers import (
     tts_router,
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-)
-logger = logging.getLogger(__name__)
+import time
+import uuid
+from fastapi import Request, Response
+from .core.logger import log
+
+# Remove default basicConfig as it's handled in core.logger
+
+# Middleware for Request Logging
+async def request_logging_middleware(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
+    structlog.contextvars.clear_contextvars()
+    structlog.contextvars.bind_contextvars(request_id=request_id)
+    
+    start_time = time.time()
+    
+    try:
+        response = await call_next(request)
+        process_time = time.time() - start_time
+        
+        log.info(
+            "request_completed",
+            method=request.method,
+            path=request.url.path,
+            status_code=response.status_code,
+            duration=process_time,
+        )
+        response.headers["X-Request-ID"] = request_id
+        return response
+    except Exception as e:
+        process_time = time.time() - start_time
+        log.error(
+            "request_failed",
+            method=request.method,
+            path=request.url.path,
+            duration=process_time,
+            error=str(e),
+            exc_info=True
+        )
+        raise e
+
+import structlog # access contextvars
+
 
 from contextlib import asynccontextmanager
 from .db.session import engine
@@ -31,7 +67,7 @@ async def lifespan(app):
     try:
         await engine.dispose()
     except Exception:
-        logger.exception("Error while disposing DB engine")
+        log.exception("Error while disposing DB engine")
 
 # Create FastAPI app with lifespan handling
 app = FastAPI(
@@ -40,6 +76,8 @@ app = FastAPI(
     version=settings.VERSION,
     lifespan=lifespan,
 )
+
+app.middleware("http")(request_logging_middleware)
 
 # API v1 router
 from fastapi import APIRouter
