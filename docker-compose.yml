@@ -1,10 +1,47 @@
-# docker-compose.yml
+# Memocards - Frontend + Backend (no DB; use DATABASE_URL to connect to your PostgreSQL server)
+# Usage:
+#   1. Create .env from .env.docker.example and set DATABASE_URL to your DB server.
+#   2. docker compose up -d
+#   3. Open http://localhost:3000
+
 services:
-  postgres:
-    image: postgres:15
-    environment:
-      POSTGRES_USER: memocards
-      POSTGRES_PASSWORD: memocards
-      POSTGRES_DB: memocards
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: memocards-backend
     ports:
-      - "5432:5432"
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000}
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+    volumes:
+      - backend_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:8000}
+    container_name: memocards-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=production
+
+volumes:
+  backend_uploads:

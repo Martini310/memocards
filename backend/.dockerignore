@@ -1,0 +1,22 @@
+# Git and IDE
+.git
+.gitignore
+!.env.example
+*.md
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.coverage
+htmlcov
+.mypy_cache
+*.egg-info
+.eggs
+
+# Tests (not needed in image)
+tests
+../tests
+
+# Local uploads (mounted as volume in production)
+uploads

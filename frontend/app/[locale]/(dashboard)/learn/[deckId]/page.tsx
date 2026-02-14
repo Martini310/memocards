@@ -20,7 +20,8 @@ export default function LearnPage() {
   const t = useTranslations();
   const params = useParams();
   const router = useRouter();
-  const deckId = params?.deckId;
+  // Ensure deckId is a string (route params can be string | string[] | undefined)
+  const deckId = typeof params?.deckId === 'string' ? params.deckId : undefined;
 
   const [session, setSession] = useState<LearningSession | null>(null);
   const [allCards, setAllCards] = useState<Flashcard[]>([]);
@@ -37,12 +38,17 @@ export default function LearnPage() {
   const [deck, setDeck] = useState<Deck | null>(null);
 
   useEffect(() => {
+    if (!deckId) {
+      router.push('/dashboard');
+      return;
+    }
+
     const loadSession = async () => {
       try {
         setLoading(true);
         const [sessionData, deckData] = await Promise.all([
-          api.getSession(deckId as any, 10),
-          api.getDeck(deckId as any),
+          api.getSession(deckId, 10),
+          api.getDeck(deckId),
         ]);
 
         setDeckTitle(deckData.title);
@@ -58,10 +64,8 @@ export default function LearnPage() {
       }
     };
 
-    if (deckId) {
-      loadSession();
-    }
-  }, [params?.deckId, router, t]);
+    loadSession();
+  }, [deckId, router, t]);
 
   const handleReview = useCallback(
     async (cardId: string | number, grade: number, responseTimeMs: number) => {
@@ -95,6 +99,8 @@ export default function LearnPage() {
   );
 
   const handleContinue = async () => {
+    if (!deckId) return;
+    
     // Reload session for more cards
     try {
       const sessionData = await api.getSession(deckId, 10);
@@ -117,8 +123,13 @@ export default function LearnPage() {
   };
 
   const handleBackToDeck = () => {
+    if (!deckId) return;
     router.push(`/deck/${deckId}`);
   };
+
+  if (!deckId) {
+    return null;
+  }
 
   if (loading) {
     return (

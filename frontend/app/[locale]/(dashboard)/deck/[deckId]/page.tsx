@@ -25,7 +25,8 @@ export default function DeckViewPage() {
   const t = useTranslations();
   const params = useParams();
   const router = useRouter();
-  const deckId = params?.deckId;
+  // Ensure deckId is a string (route params can be string | string[] | undefined)
+  const deckId = typeof params?.deckId === 'string' ? params.deckId : undefined;
 
   const [deck, setDeck] = useState<Deck | null>(null);
   const [cards, setCards] = useState<Flashcard[]>([]);
@@ -41,7 +42,7 @@ export default function DeckViewPage() {
   const loadCards = async () => {
     if (!deckId) return;
     try {
-      const updated = await api.getDeckCards(deckId as any);
+      const updated = await api.getDeckCards(deckId);
       setCards(updated.cards);
     } catch (error) {
       toast.error(t('common.error'));
@@ -52,7 +53,7 @@ export default function DeckViewPage() {
     if (!deckId) return;
     try {
       setCreating(true);
-      await api.createCard(deckId as any, data);
+      await api.createCard(deckId, data);
       await loadCards();
       setDialogOpen(false);
       toast.success(t('card.created'));
@@ -109,7 +110,7 @@ export default function DeckViewPage() {
     if (!deckId) return;
     try {
       setUpdatingDeck(true);
-      const updatedDeck = await api.updateDeck(deckId as any, data);
+      const updatedDeck = await api.updateDeck(deckId, data);
       setDeck(updatedDeck);
       setDeckDialogOpen(false);
       setEditingDeck(null);
@@ -136,7 +137,7 @@ export default function DeckViewPage() {
   const handleExport = async () => {
     if (!deckId) return;
     try {
-      const blob = await api.exportDeck(deckId as any);
+      const blob = await api.exportDeck(deckId);
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -152,12 +153,17 @@ export default function DeckViewPage() {
   };
 
   useEffect(() => {
+    if (!deckId) {
+      router.push('/dashboard');
+      return;
+    }
+
     const loadDeck = async () => {
       try {
         setLoading(true);
         const [deckData, cardsData] = await Promise.all([
-          api.getDeck(deckId as any),
-          api.getDeckCards(deckId as any),
+          api.getDeck(deckId),
+          api.getDeckCards(deckId),
         ]);
         setDeck(deckData);
         setCards(cardsData.cards);
@@ -168,10 +174,13 @@ export default function DeckViewPage() {
         setLoading(false);
       }
     };
-    if (deckId) {
-      loadDeck();
-    }
-  }, [params?.deckId, router, t]);
+
+    loadDeck();
+  }, [deckId, router, t]);
+
+  if (!deckId) {
+    return null;
+  }
 
   if (loading) {
     return (

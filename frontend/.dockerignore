@@ -1,0 +1,22 @@
+# Dependencies and build
+node_modules
+.next
+out
+build
+dist
+.turbo
+
+# Git and IDE
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.md
+*.log
+.DS_Store
+
+# Debug and test
+coverage
+.nyc_output
+*.tsbuildinfo

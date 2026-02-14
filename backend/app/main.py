@@ -57,11 +57,16 @@ import structlog # access contextvars
 
 from contextlib import asynccontextmanager
 from .db.session import engine
+from .db.base import Base
+from . import models  # noqa: F401 - register all models with Base.metadata
 
 # Lifecycle handler using FastAPI's lifespan (replaces deprecated on_event handlers)
 @asynccontextmanager
 async def lifespan(app):
-    # Startup logic (if needed) can go here
+    # Ensure all tables exist (idempotent: only creates missing ones).
+    # Alembic in docker-entrypoint.sh handles migrations; this is a fallback.
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     yield
     # Shutdown logic
     try:
@@ -102,7 +107,7 @@ if settings.UPLOAD_DIR.exists():
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=False,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=settings.CORS_ORIGINS_LIST,
     allow_methods=["*"],
     allow_headers=["*"],
 )

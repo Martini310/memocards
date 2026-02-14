@@ -1,8 +1,24 @@
+import json
 import os
 from pathlib import Path
 from typing import List
+from pydantic import ConfigDict, computed_field
 from pydantic_settings import BaseSettings
-from pydantic import field_validator, ConfigDict
+
+
+def _parse_cors_origins(v: str) -> List[str]:
+    """Parse CORS_ORIGINS from env: comma-separated string or JSON array."""
+    if not v or not (s := v.strip()):
+        return ["http://localhost:3000"]
+    try:
+        parsed = json.loads(s)
+        if isinstance(parsed, list):
+            return [str(x).strip() for x in parsed if str(x).strip()]
+        if isinstance(parsed, str):
+            s = parsed
+    except (json.JSONDecodeError, TypeError):
+        pass
+    return [p.strip() for p in s.split(",") if p.strip()] or ["http://localhost:3000"]
 
 
 class Settings(BaseSettings):
@@ -40,32 +56,12 @@ class Settings(BaseSettings):
         "image/gif",
     ]
     
-    # CORS - sensible defaults for development
-    CORS_ORIGINS: List[str] = ["http://localhost:3000"]
+    # CORS: stored as str so env is never JSON-parsed (avoids empty-string error in Docker)
+    CORS_ORIGINS: str = "http://localhost:3000"
 
-    @field_validator("CORS_ORIGINS", mode="before")
-    def _parse_cors(cls, v):
-        """Accept a JSON array or a comma-separated string from env vars."""
-        if v is None:
-            return []
-        if isinstance(v, str):
-            s = v.strip()
-            # Try JSON first (handles quoted strings or JSON arrays)
-            try:
-                import json
-
-                parsed = json.loads(s)
-                if isinstance(parsed, list):
-                    return parsed
-                # json.loads may return a string if env had quotes: "a,b,c"
-                if isinstance(parsed, str):
-                    s = parsed
-            except Exception:
-                pass
-            if s == "":
-                return []
-            return [p.strip() for p in s.split(",") if p.strip()]
-        return v
+    @computed_field
+    def CORS_ORIGINS_LIST(self) -> List[str]:
+        return _parse_cors_origins(self.CORS_ORIGINS)
     
     # Refresh tokens
     REFRESH_TOKEN_DAYS: int = int(os.environ.get("REFRESH_TOKEN_DAYS", "30"))
